@@ -69,7 +69,7 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 
 ## ⚙️ Requisitos
 
-* Python 3.12
+* Python 3.13
 * pip
 
 ---
@@ -88,7 +88,7 @@ cd <NOMBRE_DEL_PROYECTO>
 2. Crear entorno virtual:
 
 ```bash
-python -m venv venv
+python -m venv .venv
 ```
 
 3. Activar entorno virtual:
