@@ -50,7 +50,7 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 ├── raw_datasets/            # Datasets originales (NO incluidos en el repo)
 ├── processed_datasets/      # Datasets procesados (NO incluidos en el repo)
 ├── src/                     # Código fuente en Python
-│   ├── lectura.py
+│   ├── reading.py
 │   ├── validaciones.py
     ├── eliminaciones.py
 │   ├── modificaciones.py
