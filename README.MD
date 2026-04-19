@@ -52,7 +52,7 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 ├── src/                     # Código fuente en Python
 │   ├── reading.py
 │   ├── validaciones.py
-    ├── eliminaciones.py
+|   ├── eliminaciones.py
 │   ├── modificaciones.py
 │   └── utils.py
 ├── notebooks/               # Jupyter Notebooks para pruebas
@@ -96,13 +96,13 @@ python -m venv .venv
 * En Windows:
 
 ```bash
-venv\Scripts\activate
+.venv\Scripts\activate
 ```
 
 * En Linux/Mac:
 
 ```bash
-source venv/bin/activate
+source .venv/bin/activate
 ```
 
 4. Instalar dependencias:
