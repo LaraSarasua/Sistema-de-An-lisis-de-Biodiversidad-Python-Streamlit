@@ -96,13 +96,13 @@ python -m venv .venv
 * En Windows:
 
 ```bash
-venv\Scripts\activate
+.venv\Scripts\activate
 ```
 
 * En Linux/Mac:
 
 ```bash
-source venv/bin/activate
+source .venv/bin/activate
 ```
 
 4. Instalar dependencias:
