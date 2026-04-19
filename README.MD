@@ -52,7 +52,7 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 ├── src/                     # Código fuente en Python
 │   ├── reading.py
 │   ├── validaciones.py
-    ├── eliminaciones.py
+|   ├── eliminaciones.py
 │   ├── modificaciones.py
 │   └── utils.py
 ├── notebooks/               # Jupyter Notebooks para pruebas
