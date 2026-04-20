@@ -15,7 +15,7 @@ La información proviene principalmente de localidades de Argentina y algunos pa
 * Coordenadas del límite sur: -22.25
 
 ### Cobertura temporal
-* 2015-05-19 - 2016-08-30 [Ir a nota 1](#nota-1)
+* 2001-09-14 - 2016-09-15 [Ir a nota 1](#nota-1)
 
 ### Separador de campos utilizado en los archivos
 - "\t"

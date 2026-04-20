@@ -37,26 +37,26 @@ def temporal_coverage_summary(route, delim, enc):
             if column_position != -1:
                 for record in reader:
                     date_str = record[column_position]
-                    print(date_str)
+                    #print(date_str)
                     if date_str != "":
                             date = date_str.split("T")[0]
                             year, month, day = date.split("-")
                             year = int(year)
                             month = int(month)
                             day = int(day)
-                            if year > max_year:
-                                if month > max_month:
-                                    if day > max_day:
-                                        max_year = year
-                                        max_month = month
-                                        max_day = day
-                            if year < min_year:
-                                if month < min_month:
-                                    if day < min_day:
-                                        min_year = year
-                                        min_month = month
-                                        min_day = day
+
+                            if (year > max_year) or ((year == max_year and month > max_month)) or ((year == max_year and month == max_month and day > max_day)):
+                                max_year = year
+                                max_month = month
+                                max_day = day
+
+
+                            if (year < min_year) or ((year == min_year and month < min_month)) or ((year == min_year and month == min_month and day < min_day)):
+                                min_year = year
+                                min_month = month
+                                min_day = day
 
     return {"min_date": f"{min_year}-{min_month:02d}-{min_day:02d}", "max_date": f"{max_year}-{max_month:02d}-{max_day:02d}"}
 
 print(temporal_coverage_summary(file_route, delimiter, encoding))
+#Imprime {'min_date': '2001-09-14', 'max_date': '2016-09-15'}
