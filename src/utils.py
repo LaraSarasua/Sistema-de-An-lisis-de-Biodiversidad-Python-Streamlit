@@ -18,12 +18,8 @@ def temporal_coverage_summary(route, delim, enc):
     Returns:
        None
     """
-    max_year = 0
-    max_month = 0
-    max_day = 0
-    min_year = 9999
-    min_month = 12
-    min_day = 31
+    max_date = None
+    min_date = None
     column_position = -1
 
     with open(route, encoding=enc) as file:
@@ -38,25 +34,37 @@ def temporal_coverage_summary(route, delim, enc):
                 for record in reader:
                     date_str = record[column_position]
                     #print(date_str)
-                    if date_str != "":
+                    if date_str:
                             date = date_str.split("T")[0]
-                            year, month, day = date.split("-")
-                            year = int(year)
-                            month = int(month)
-                            day = int(day)
+                            
+                            if min_date is None or date < min_date:
+                                 min_date = date
 
-                            if (year > max_year) or ((year == max_year and month > max_month)) or ((year == max_year and month == max_month and day > max_day)):
-                                max_year = year
-                                max_month = month
-                                max_day = day
+                            if max_date is None or date > max_date:
+                                 max_date = date
+                        
 
-
-                            if (year < min_year) or ((year == min_year and month < min_month)) or ((year == min_year and month == min_month and day < min_day)):
-                                min_year = year
-                                min_month = month
-                                min_day = day
-
-    return {"min_date": f"{min_year}-{min_month:02d}-{min_day:02d}", "max_date": f"{max_year}-{max_month:02d}-{max_day:02d}"}
+    return {"min_date": min_date, "max_date": max_date}
 
 print(temporal_coverage_summary(file_route, delimiter, encoding))
 #Imprime {'min_date': '2001-09-14', 'max_date': '2016-09-15'}
+
+
+def generate_output_name(input_path):
+    """
+    Generates a new file name based on the original one,
+    adding '_filtered' before the extension.
+    """
+    
+    input_path = Path(input_path)
+    name = input_path.name
+
+    if "." in name:
+         base,extension = name.split(".", 1)
+         new_name = base + "_filtered." + extension
+    else:
+         new_name = name + "_filtered"
+    
+    return new_name
+
+
