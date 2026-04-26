@@ -53,7 +53,45 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
     return deleted
 
 
+def delete_records_by_values(input_path, id_column, values, delimiter, encoding):
+     """
+          Hacer docstring
+     """
 
+     input_path = Path(input_path)
+
+     new_name = generate_output_name(input_path)
+
+     output_dir = Path("processed_datasets")
+
+     deleted = 0
+
+
+     with open(input_path, encoding=encoding) as infile, \
+          open(output_dir / new_name, "w", encoding=encoding, newline="") as outfile:
+
+          reader = csv.DictReader(infile, delimiter=delimiter)
+
+          if reader.fieldnames is None or id_column not in reader.fieldnames:
+               print("La columna ingresada no existe.")
+               return 0
+
+          writer = csv.DictWriter(outfile, fieldnames = reader.fieldnames, delimiter=delimiter)
+          writer.writeheader()
+
+          values_set = set(values)
+
+          for record in reader:
+               if record[id_column] in values_set:
+                    deleted += 1
+               else:
+                    writer.writerow(record)
+          
+     if deleted == 0:
+          print("No se eliminaron registros.")
+     else:
+          print("Se eliminaron los registros con los valores ingresados.")
+     return deleted
          
 
 
