@@ -1,5 +1,6 @@
 import csv
 from pathlib import Path
+from utils import generate_output_name
 
 def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
     """
@@ -20,18 +21,9 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
     
     input_path = Path(input_path)
 
-    name = input_path.name #Guardo el nombre original del archivo
-
-
-    if "." in name:
-         base, extension = name.split(".", 1) #Divido el nombre del archivo de la extension (.csv, etc)
-         new_name = base + "_filtered." + extension #Creo el nuevo nombre del dataset modificado
-    else:
-         new_name = name + "_filtered."
-    
+    new_name = generate_output_name(input_path)
     
     output_path = Path("processed_datasets")
-
 
     deleted = 0
 
@@ -40,7 +32,7 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
 
          reader = csv.DictReader(infile, delimiter=delimiter)
 
-         if reader.fieldnames is None or id_column not in reader.fieldnames: #Reviso que el id sea valido
+         if reader.fieldnames is None or id_column not in reader.fieldnames: #Reviso que el id de la columna sea valido
               print("El nombre de columna ingresado no existe.")
               return 0
          
@@ -59,6 +51,8 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
          print("Se elimino el registro con exito.")
     
     return deleted
+
+
 
          
 
