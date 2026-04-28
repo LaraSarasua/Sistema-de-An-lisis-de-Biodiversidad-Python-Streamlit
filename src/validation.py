@@ -93,13 +93,18 @@ def exist_decimalLatitude_decimalLongitude (record, latPos, lonPos):
 
 ## Punto C
 
-def date_validation (date):
+#def date_validation (date):
 
-    if (datetime.strptime(date, "%d/%m/%y")):
+   #if datetime.strptime(date, "%d/%m/%y"):
+    #    return True
+   #else: 
+  #       return False
+def date_validation(date):
+    try:
+        datetime.strptime(date, "%d/%m/%y")
         return True
-    else :
+    except ValueError:
         return False
-
 
 
 
