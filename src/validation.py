@@ -2,9 +2,8 @@ import csv
 from pathlib import Path
 from datetime import datetime
 
-file_route = Path("..") / "raw_datasets" / "inaturalist-filtered" / "observations.csv"
-delimiter = ","
-encoding ="UTF-8"
+from numpy import record
+
 
 LatMax = 56.0
 
@@ -16,7 +15,7 @@ LonMin = 35.0
 
 ## Punto A
 
-def latitude_longitude_range90(filePath, encod, delim):
+def latitude_longitude_range90(filePath, delim, encod):
 
     """
     Identifies invalid geographic records in a dataset by checking if coordinates 
@@ -61,7 +60,7 @@ def latitude_longitude_range90(filePath, encod, delim):
 
 ## Punto B
 
-def search_pos (filePath, encod, delim):
+def search_pos (filePath, delim, encod):
     with open (filePath, encoding = encod) as file:
         reader = csv.reader(file, delimiter = delim)
         header = next(reader)
@@ -77,7 +76,7 @@ def search_pos (filePath, encod, delim):
     return latPos,lonPos
 
 
-def exist_decimalLatitude_decimalLongitude (record, latPos, lonPos):
+def exist_decimalLatitude_decimalLongitude (record , latPos, lonPos):
     exist = False
     lat = record[latPos]
     lon = record[lonPos]
@@ -111,7 +110,7 @@ def date_validation(date):
 
 ## Punto D
 
-def id_duplicate (filePath, encod, delim):
+def id_duplicate (filePath, delim, encod):
     idList = []
     idListDuplicated = []
     with open (filePath, encoding= encod) as file:
@@ -143,7 +142,7 @@ def countrycode_validation(countryCode):
 
 ## Punto F
 
-def coordinateUncertaintyInMeters_validation(record):
+def coordinateuncertaintyinmeters_validation(record):
 
     rawcoor = record["coordinateUncertaintyInMeters"]
     
@@ -164,7 +163,7 @@ def coordinateUncertaintyInMeters_validation(record):
 
 ## Punto G
 
-def records_amount(filePath, encod, delim):
+def records_amount(filePath, delim, encod):
     with open(filePath, encoding=encod) as file:
         reader = csv.reader(file, delimiter=delim)
         next(reader)
@@ -172,7 +171,7 @@ def records_amount(filePath, encod, delim):
     return count
 
 
-def records_with_invalid_dates(filePath, encod, delim):
+def records_with_invalid_dates(filePath, delim, encod):
     invalid_dates = []
     with open(filePath, encoding=encod) as file:
         reader = csv.DictReader(file, delimiter=delim)
@@ -183,23 +182,31 @@ def records_with_invalid_dates(filePath, encod, delim):
     return invalid_dates
 
 
-#def taxonimic_information_validation(record):
+def taxonimic_information_validation(filePath, delim, encod):
+    taxonimic_invalid_records = []
+    with open(filePath, encoding=encod) as file:
+        reader = csv.DictReader(file, delimiter=delim)
+        for record in reader:
+            if (record["kingdom"] == "") or (record["phylum"] == "") or (record["class"] == "") or (record["family"] == "") or (record["scientificName"] == ""):
+                taxonimic_invalid_records.append(record)
+    return taxonimic_invalid_records
 
 
-def dataset_quality_summary(filePath, encod, delim):
+def dataset_quality_summary(filePath, delim, encod):
 
-    invalid_coordinates, coordinates_aux = latitude_longitude_range90(filePath, encod, delim)
-    duplicated_aux, duplicated_ids = id_duplicate(filePath, encod, delim)
+    invalid_coordinates, coordinates_aux = latitude_longitude_range90(filePath, delim, encod)
+    duplicated_aux, duplicated_ids = id_duplicate(filePath, delim, encod)
+
 
     summary = {
-        "total_records": records_amount(filePath, encod, delim),
+        "total_records": records_amount(filePath, delim, encod),
         "invalid_coordinates_records": invalid_coordinates,
-        "invalid_dates_records": records_with_invalid_dates(filePath, encod, delim),
+        "invalid_dates_records": records_with_invalid_dates(filePath, delim, encod),
         "duplicated_ids": duplicated_ids,
-        "records_with_invalid_taxonimic_information": None,
+        "records_with_invalid_taxonimic_information": taxonimic_information_validation(filePath, delim, encod),
     }
     
-    report = (f"El dataset contiene un total de {summary['total_records']} registros, de los cuales {summary['invalid_coordinates_records']} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y {len(summary['duplicated_ids'])} tienen IDs duplicados. \n")
+    report = (f"El dataset contiene un total de {len(summary['total_records'])} registros, de los cuales {len(summary['invalid_coordinates_records'])} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y {len(summary['duplicated_ids'])} tienen IDs duplicados. \n")
 
     return summary, report
 
@@ -209,7 +216,7 @@ def dataset_quality_summary(filePath, encod, delim):
 
 ## Punto H
 
-def south_america_validation(filePath, encod, delim):
+def south_america_validation(filePath, delim, encod):
 
     south_america_records = []
     with open(filePath, encoding=encod) as file:
@@ -226,3 +233,48 @@ def south_america_validation(filePath, encod, delim):
                 except ValueError:
                     print(f"Invalid latitude or longitude value: {lat}, {lon}")
     return south_america_records
+
+
+## Punto I
+
+
+def all_latitude_validations(filePath, delim, encod):
+
+    invalid_coordinates, aux = latitude_longitude_range90(filePath, delim, encod)
+
+    latitude_invalid_records = []
+
+    for record in invalid_coordinates:
+        lat = record["decimalLatitude"]
+        if (lat == ""):
+            record["decimalLatitude"] = None
+        else: 
+            try:
+                latFloat = float(lat)
+                if not (-90.0 < latFloat < 90.0):
+                    latitude_invalid_records.append(record)
+            except ValueError:
+                latitude_invalid_records.append(record)
+
+    return latitude_invalid_records
+
+
+
+def all_longitude_validations(filePath, delim, encod):
+    invalid_coordinates, _ = latitude_longitude_range90(filePath, delim, encod)
+
+    longitude_invalid_records = []
+
+    for record in invalid_coordinates:
+        lon = record["decimalLongitude"]
+        if (lon == ""):
+            longitude_invalid_records.append(record)
+        else:
+            try:
+                lonFloat = float(lon)
+                if not (-180.0 < lonFloat < 180.0):
+                    longitude_invalid_records.append(record)
+            except ValueError:
+                longitude_invalid_records.append(record)    
+
+    return longitude_invalid_records
