@@ -23,13 +23,17 @@ list_xeno=["ocurrenceID", "catalogNumber", "basisOfRecord", "collectionCode", "d
 
 "preparations", "references", "Associated Taxa", "rightsHolder", "license"]
 
+
+required_fields = ["scientificName","kingdom", "family","genus"]
+date_fields = [ "eventDate","eventTime","verbatimEventDate","dateIdentified","modified"]
+
 ##constantes
 iadiza="IADIZA"
 inatura="inatura"
 xeno="xeno"
 
-
-def definestructure(route, cod, delim):
+## funcion correspondiente al ejercicio 4a,define una estructura
+def define_structure(route, cod, delim):
     """
     Generates a base structure representing a dataset record,
     using the column names from the main file and excluding
@@ -59,16 +63,15 @@ def definestructure(route, cod, delim):
         record = {key for key in header}
 
         return record
-
-def generateemptyrecord(columns):
+## funcion correspondiente al ejercicio 4b
+def generate_empty_record(columns):
     """
     Generates an empty record initialized from the given dataset columns.
 
     The function creates a dictionary where each column name is used
     as a key and every value is initialized as an empty string.
     This structure is useful for creating valid records before
-    assigning user-provided data.
-
+    assigning user-provided data
     Corresponds to exercise 4.B of the project.
 
     Args:
@@ -84,8 +87,8 @@ def generateemptyrecord(columns):
 
 
 
-
-def validaterecord(record):
+## funcion correspondiente al ejercicio 4c,valida un registro
+def validate_record(record):
     """
     Validates a dataset record before insertion.
 
@@ -102,35 +105,42 @@ def validaterecord(record):
         bool: True if the record is valid, False otherwise.
     """
 
-    date_fields = ["eventDate", "modified", "dateIdentified"]
+    
+    
 
-    for key in record:
-        if key in date_fields:
-            if not validation.date_validation(record[key]):
-                return False
+    for key, value in record.items():
+       value = str(value).strip()
 
-    if "countryCode" in record:
-        if not validation.countrycode_validation(record["countryCode"]):
-            return False
+    
+       if key in required_fields and value == "":
+          return False
 
-    if "coordinateUncertaintyInMeters" in record:
-        if not validation.coordinateUncertaintyInMeters_validation(
-            record["coordinateUncertaintyInMeters"]
-        ):
-            return False
+    
+       if value == "":
+          continue
 
-    if "year" in record:
-        value = record["year"].strip()
+    
+       if key in date_fields:
+          if not validation.date_validation(value):
+              return False
 
-        if value != "":
-            if not value.isdigit():
-                return False
+    
+       if key == "countryCode":
+          if not validation.countrycode_validation(value):
+              return False
+
+    
+       if key == "coordinateUncertaintyInMeters":
+          if not validation.coordinateUncertaintyInMeters_validation(value):
+              return False
+
+    
+       if key == "year":
+          if not value.isdigit():
+             return False
 
     return True
-
-## funcion correspondiente al ejercicio 4d,preparan un registro
-
-
+## funcion correspondiente al ejercicio 4d,prepara un registro
 
 def get_max_id(reader):
     """
@@ -245,7 +255,7 @@ def prepare_record(new_id, id_field, record):
 
 
     
-def read_record_from_keyboard(columns,important_fields):
+def read_record_from_keyboard(record,list_fields):
     """
 Reads a new record from keyboard input using the provided dataset columns.
 
@@ -261,17 +271,15 @@ Returns:
     dict: Dictionary containing the new record with user-provided values
     and empty values for non-required fields.
 """
-
-    record = {}
-
-    for field in columns:
-
-        if field in important_fields:
-            value = input(f"Enter {field}: ").strip()
+    for key in record:
+        if key in list_fields:
+            value = input(f"Ingrese {key}: ")
+            record[key] = value
         else:
-            value = ""
-
-        record[field] = value
+            record[key] = ""
+    
+   
+    
 
     return record
 
@@ -305,7 +313,7 @@ Returns:
         reader = csv.reader(file, delimiter=delimiter)
 
         full_header = next(reader)
-        header_without_id = definestructure(original_path, encoding, delimiter)
+        header_without_id = define_structure(original_path, encoding, delimiter)
 
         for row in reader:
             record = {}
@@ -330,16 +338,18 @@ Returns:
 
     for i in range(amount):
 
+        empty_record = generate_empty_record(header_without_id)
+         
         if iadiza in str(original_path):
-            new_record = read_record_from_keyboard(header_without_id, list_iadiza)
+            new_record = read_record_from_keyboard  (empty_record,list_iadiza)
 
         if inatura in str(original_path):
-            new_record = read_record_from_keyboard(header_without_id, list_inaturalist)
+            new_record = read_record_from_keyboard(empty_record, list_inaturalist)
 
         if xeno in str(original_path):
-            new_record = read_record_from_keyboard(header_without_id, list_xeno)
+            new_record = read_record_from_keyboard(empty_record, list_xeno)
 
-        if not validaterecord(new_record):
+        if not validate_record(new_record):
             print("Invalid record")
             valid_operation = False
         else:
@@ -353,8 +363,7 @@ Returns:
 
             current_id += 1
 
-    if not valid_operation:
-        print("No se generó el archivo porque hubo registros inválidos.")
+   
     else:
         with open(output_path, "w", encoding=encoding, newline="") as file:
             writer = csv.writer(file, delimiter=delimiter)
