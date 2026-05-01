@@ -1,6 +1,11 @@
 import csv
 from pathlib import Path
 from utils import generate_output_name
+from validation import (
+    date_validation,
+    countrycode_validation,
+    coordinateUncertaintyInMeters_validation
+)
 
 #FUNCION 6a
 
@@ -22,6 +27,9 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
     """
     
     input_path = Path(input_path)
+
+    if not input_path.exists():
+        raise FileNotFoundError("Input dataset not found.")
 
     new_name = generate_output_name(input_path)
     
@@ -58,10 +66,35 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
 
 def delete_records_by_values(input_path, id_column, values, delimiter, encoding):
      """
-          Hacer docstring
+     Deletes records from a dataset where the value of a given column
+     matches any value in a provided list, generating a new dataset
+     in the 'processed_datasets' directory.
+
+     Args:
+          input_path (str): Path to the original dataset file.
+          id_column (str): Name of the column used for filtering.
+          values (list): List of values to be removed from the dataset.
+          delimiter (str): Field delimiter used in the dataset.
+          encoding (str): Character encoding of the file.
+
+     Returns:
+          int: Number of records deleted from the dataset.
+
+     Raises:
+          FileNotFoundError: If the input dataset does not exist.
+          ValueError: If the specified column does not exist in the dataset.
+
+     Notes:
+          - The original dataset is NOT modified.
+          - A new dataset is generated in 'processed_datasets'.
+          - The filtering is optimized using a set for faster lookup.
+          - Comparison is performed using exact match (string-based).
      """
 
      input_path = Path(input_path)
+
+     if not input_path.exists():
+        raise FileNotFoundError("Input dataset not found.")
 
      new_name = generate_output_name(input_path)
 
@@ -100,10 +133,48 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
 
 def delete_records_by_condition(input_path, id_column, condition, value, delimiter, encoding):
      """
-          docstring...
+     Deletes records from a dataset based on a condition applied to a specific column,
+     and generates a new dataset in the 'processed_datasets' directory.
+
+     The function evaluates each record using a comparison operator and removes
+     those that satisfy the condition.
+
+     Supported operators:
+          - '==': equal
+          - '!=': not equal
+          - '>': greater than
+          - '<': less than
+          - '>=': greater than or equal
+          - '<=': less than or equal
+
+     Args:
+          input_path (str): Path to the original dataset file.
+          id_column (str): Name of the column to evaluate.
+          condition (str): Comparison operator to apply.
+          value (str): Value to compare against.
+          delimiter (str): Field delimiter used in the dataset.
+          encoding (str): Character encoding of the file.
+
+     Returns:
+          int: Number of records deleted from the dataset.
+
+     Raises:
+          FileNotFoundError: If the input dataset does not exist.
+          ValueError: If the specified column does not exist.
+          ValueError: If the condition operator is not supported.
+
+     Notes:
+          - The original dataset is NOT modified.
+          - A new dataset is generated in 'processed_datasets'.
+          - The function attempts to cast values to float when possible
+               to allow numeric comparisons.
+          - If casting fails, comparison is performed as strings.
      """
 
      input_path = Path(input_path)
+
+     if not input_path.exists():
+        raise FileNotFoundError("Input dataset not found.")
      
      output_path = Path("processed_datasets")
 
@@ -112,7 +183,7 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
      deleted = 0
 
      with open(input_path, encoding = encoding) as infile, \
-          open(output_path, "w", encoding = encoding, newline="") as outfile:
+          open(output_path / new_name, "w", encoding = encoding, newline="") as outfile:
 
           reader = csv.DictReader(infile, delimiter=delimiter)
 
@@ -159,6 +230,137 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
      print(f"Total de registros eliminados que cumplieron la condicion: {deleted} ")
      
      return deleted
+
+#FUNCION 6E Y F
+
+def sanitize_dataset(input_path, delimiter, encoding):
+    """
+    Cleans (sanitizes) a dataset by removing invalid records according to
+    previously defined validation rules.
+
+    The function reads the original dataset, applies multiple validation
+    checks to each record, and writes only valid records into a new dataset
+    located in the 'processed_datasets' directory.
+
+    Validation rules applied:
+    - Geographic coordinates must be numeric and within valid ranges.
+    - eventDate must have a valid format and not be in the future.
+    - countryCode must be valid (ISO-like format).
+    - coordinateUncertaintyInMeters must be numeric, non-negative and <= 100.
+
+    Args:
+        input_path (str): Path to the original dataset file.
+        delimiter (str): Field delimiter used in the dataset.
+        encoding (str): File encoding.
+
+    Returns:
+        dict: A report containing:
+            - total_records (int)
+            - deleted_records (int)
+            - percentage_deleted (float)
+            - reasons (dict): count of each validation failure type
+
+    Raises:
+        FileNotFoundError: If the input file does not exist.
+        IOError: If the file cannot be read or written.
+
+    Notes:
+        - The original dataset is NOT modified.
+        - A new sanitized dataset is generated in 'processed_datasets'.
+        - Multiple validation errors in a single record are all counted.
+    """
+
+    input_path = Path(input_path)
+
+    if not input_path.exists():
+        raise FileNotFoundError("Input dataset not found.")
+
+    new_name = generate_output_name(input_path)
+    output_path = Path("processed_datasets")
+
+    total = 0
+    deleted = 0
+
+    # Contador de motivos de pq es invalido
+    reasons = {
+        "invalid_coordinates": 0,
+        "invalid_date": 0,
+        "invalid_country": 0,
+        "invalid_uncertainty": 0
+    }
+
+    with open(input_path, encoding=encoding) as infile, \
+         open(output_path / new_name, "w", encoding=encoding, newline="") as outfile:
+
+        reader = csv.DictReader(infile, delimiter=delimiter)
+
+        if reader.fieldnames is None:
+            raise ValueError("Dataset has no header.")
+
+        writer = csv.DictWriter(outfile, fieldnames=reader.fieldnames, delimiter=delimiter)
+        writer.writeheader()
+
+        for record in reader:
+            total += 1
+            invalid = False
+
+            #validar coord
+            lat = record.get("decimalLatitude", "")
+            lon = record.get("decimalLongitude", "")
+
+            try:
+                lat = float(lat)
+                lon = float(lon)
+
+                if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                    reasons["invalid_coordinates"] += 1
+                    invalid = True
+
+            except:
+                reasons["invalid_coordinates"] += 1
+                invalid = True
+
+            #validacion de fechas
+            date_value = record.get("eventDate", "")
+            if not date_validation(date_value):
+                reasons["invalid_date"] += 1
+                invalid = True
+
+            #validacion de countrycode
+            country = record.get("countryCode", "")
+            if not countrycode_validation(country):
+                reasons["invalid_country"] += 1
+                invalid = True
+
+            #validacion uncertainty
+            if not coordinateUncertaintyInMeters_validation(record):
+                reasons["invalid_uncertainty"] += 1
+                invalid = True
+
+            #Si es invalido sumo el contador de eliminados sino lo copio al nuevo datasets si esta ok
+            if invalid:
+                deleted += 1
+            else:
+                writer.writerow(record)
+
+    percentage = (deleted / total * 100) if total > 0 else 0 #porcentaje de registros eliminados
+
+    report = {
+        "total_records": total,
+        "deleted_records": deleted,
+        "percentage_deleted": percentage,
+        "reasons": reasons
+    }
+
+    print("SANITIZATION REPORT")
+    print(f"Total records: {total}")
+    print(f"Deleted records: {deleted}")
+    print(f"Percentage deleted: {percentage:.2f}%")
+    print("Reasons:")
+    for key, value in reasons.items():
+        print(f" - {key}: {value}")
+
+    return report
 
 
 
