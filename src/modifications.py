@@ -1,5 +1,6 @@
 import csv
 import validation
+import register
 from pathlib import Path
 
 
@@ -21,26 +22,34 @@ def search_records(route, delim, enc, filters):
     records_filtered = []
     filters_normalized = {str(k).lower(): str(v).lower() for k, v in filters.items()} # Creo un dict nuevo para normalizar todo a strings en minúscula.
     try:
-            with open(route, encoding=enc) as file:
-                reader = csv.DictReader(file, delimiter=delim)
-                
-                for record in reader:
-                    record_normalized = {k.lower(): v.lower() for k, v in record.items()} # Para comparar, también normalizo el registro que estoy leyendo.
-                    
-                    ok = True
-                    for key, value in filters_normalized.items():
-                        if record_normalized[key] != value:
-                            ok = False
-                            break
-                            
-                    if ok:
-                        records_filtered.append(record)
-                        
+        with open(route, encoding=enc) as file:
+            reader = csv.DictReader(file, delimiter=delim)
+
+            for record in reader:
+                record_normalized = {k.lower(): v.lower() for k, v in record.items()} # Para comparar, también normalizo el registro que estoy leyendo.
+
+                ok = True
+                for key, value in filters_normalized.items():
+                    if record_normalized[key] != value:
+                        ok = False
+                        break
+
+                if ok:
+                    records_filtered.append(record)
+
     except Exception as e:
         print(f"Error al buscar: {e}")
-                
-    return records_filtered
+        record = {
+            "fecha": register.return_date(),
+            "dataset": route.parent.name,
+            "operacion": "Modifications",
+            "cantidad": 0,
+            "estado": "ERROR"
+        }
 
+        register.register_operation(record)
+
+    return records_filtered
 
 def _validate_updates(updates_dict):
     """
@@ -89,40 +98,90 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
              any validation or reading errors that occurred during the process.
     """
     try:
-        error_msg = None  
+        error_msg = None
         try:
             _validate_updates(updates_dict)
         except ValueError as ve:
-            error_msg = str(ve) 
+            error_msg = str(ve)
 
         with open(og_route, "r", encoding=enc) as og_file, \
              open(output_route, "w", encoding=enc, newline="") as output_file:
-            
+
             reader = csv.DictReader(og_file, delimiter=delim)
             writer = csv.DictWriter(output_file, fieldnames=reader.fieldnames, delimiter=delim)
-            
+
             id_col = reader.fieldnames[0]
             writer.writeheader()
-            
+
             found = False
             for record in reader:
                 if error_msg is None and record[id_col] == str(id_record):
-                    record.update(updates_dict) 
+                    record.update(updates_dict)
                     found = True
                 writer.writerow(record)
 
         if error_msg is not None:
-            return f"Error de validación: {error_msg} El archivo fue creado como copia exacta sin modificaciones."
-        elif found:
-            return f"Registro con ID {id_record} actualizado correctamente."
-        else:
-            return f"Error. No se encontró el ID {id_record}. El archivo fue creado como copia exacta sin modificaciones."
-                        
-    except FileNotFoundError:
-        return "Error: No se encontró el archivo de origen en la ruta especificada."
-    except Exception as e:
-        return f"Error inesperado: {e}"
+            record = {
+                "fecha": register.return_date(),
+                "dataset": og_route.parent.name,
+                "operacion": "Modification",
+                "cantidad": 0,
+                "estado": "ERROR"
+            }
 
+            register.register_operation(record)
+            return f"Error de validación: {error_msg} El archivo fue creado como copia exacta sin modificaciones."
+
+        elif found:
+            record = {
+                "fecha": register.return_date(),
+                "dataset": og_route.parent.name,
+                "operacion": "Modification",
+                "cantidad": 0,
+                "estado": "ERROR"
+            }
+
+            register.register_operation(record)
+            return f"Registro con ID {id_record} actualizado correctamente."
+
+        else:
+            record = {
+                "fecha": register.return_date(),
+                "dataset": og_route.parent.name,
+                "operacion": "Modification",
+                "cantidad": 0,
+                "estado": "ERROR"
+            }
+
+            register.register_operation(record)
+            return f"Error. No se encontró el ID {id_record}. El archivo fue creado como copia exacta sin modificaciones."
+
+    except FileNotFoundError:
+        record = {
+            "fecha": register.return_date(),
+            "dataset": og_route.parent.name,
+            "operacion": "Modification",
+            "cantidad": 0,
+            "estado": "ERROR"
+        }
+
+        register.register_operation(record)
+
+        return "Error: No se encontró el archivo de origen en la ruta especificada."
+
+    except Exception as e:
+
+        record = {
+            "fecha": register.return_date(),
+            "dataset": og_route.parent.name,
+            "operacion": "Modification",
+            "cantidad": 0,
+            "estado": "ERROR"
+        }
+
+        register.register_operation(record)
+
+        return f"Error inesperado: {e}"
 
 
 def update_record (og_route, output_route, delim, enc, id_record, column_name, new_value):

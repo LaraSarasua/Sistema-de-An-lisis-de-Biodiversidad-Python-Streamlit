@@ -1,5 +1,6 @@
 import csv
 import validation
+import register
 from pathlib import Path
 
 
@@ -308,72 +309,92 @@ Returns:
     original_path = Path(original_path)
     output_path = Path(output_path)
 
-    records = []
+    try:
+        records = []
 
-    with open(original_path, "r", encoding=encoding, newline="") as file:
-        reader = csv.reader(file, delimiter=delimiter)
+        with open(original_path, "r", encoding=encoding, newline="") as file:
+            reader = csv.reader(file, delimiter=delimiter)
 
-        full_header = next(reader)
-        header_without_id = define_structure(original_path, encoding, delimiter)
+            full_header = next(reader)
+            header_without_id = define_structure(original_path, encoding, delimiter)
 
-        for row in reader:
-            record = {}
+            for row in reader:
+                record = {}
 
-            for i, column in enumerate(full_header):
-                record[column] = row[i] if i < len(row) else ""
+                for i, column in enumerate(full_header):
+                    record[column] = row[i] if i < len(row) else ""
 
-            records.append(record)
+                records.append(record)
 
-    amount = int(input("cantidad de registros a ingresar: "))
+        amount = int(input("cantidad de registros a ingresar: "))
 
-    last_id, id_field = generate_new_id(original_path, delimiter, encoding)
+        last_id, id_field = generate_new_id(original_path, delimiter, encoding)
 
-    if "@" in last_id:
-        current_id = int(last_id.split("@")[0])
-        xeno_format = True
-    else:
-        current_id = int(last_id)
-        xeno_format = False
-
-    valid_operation = True
-
-    for i in range(amount):
-
-        empty_record = generate_empty_record(header_without_id)
-         
-        if iadiza in str(original_path):
-            new_record = read_record_from_keyboard  (empty_record,list_iadiza)
-
-        if inatura in str(original_path):
-            new_record = read_record_from_keyboard(empty_record, list_inaturalist)
-
-        if xeno in str(original_path):
-            new_record = read_record_from_keyboard(empty_record, list_xeno)
-
-        if not validate_record(new_record):
-            print("Invalid record")
-            valid_operation = False
+        if "@" in last_id:
+            current_id = int(last_id.split("@")[0])
+            xeno_format = True
         else:
-            if xeno_format:
-                new_id = f"{current_id}@XC"
+            current_id = int(last_id)
+            xeno_format = False
+
+        valid_operation = True
+
+        for i in range(amount):
+
+            empty_record = generate_empty_record(header_without_id)
+
+            if iadiza in str(original_path):
+                new_record = read_record_from_keyboard(empty_record, list_iadiza)
+
+            if inatura in str(original_path):
+                new_record = read_record_from_keyboard(empty_record, list_inaturalist)
+
+            if xeno in str(original_path):
+                new_record = read_record_from_keyboard(empty_record, list_xeno)
+
+            if not validate_record(new_record):
+                print("Invalid record")
+                valid_operation = False
             else:
-                new_id = str(current_id)
+                if xeno_format:
+                    new_id = f"{current_id}@XC"
+                else:
+                    new_id = str(current_id)
 
-            record_with_id = prepare_record(new_id, id_field, new_record)
-            records.append(record_with_id)
+                record_with_id = prepare_record(new_id, id_field, new_record)
+                records.append(record_with_id)
 
-            current_id += 1
+                current_id += 1
 
-    if not valid_operation:
-        print("No se generó el archivo porque hubo registros inválidos.")
-    else:
-        with open(output_path, "w", encoding=encoding, newline="") as file:
-            writer = csv.writer(file, delimiter=delimiter)
+        if not valid_operation:
+            print("No se generó el archivo porque hubo registros inválidos.")
+            record = {
+                "fecha": register.return_date(),
+                "dataset": original_path.parent.name,
+                "operacion": "Insert",
+                "cantidad": 0,
+                "estado": "ERROR"
+            }
 
-            writer.writerow(full_header)
+            register.register_operation(record)
+        else:
+            with open(output_path, "w", encoding=encoding, newline="") as file:
+                writer = csv.writer(file, delimiter=delimiter)
 
-            for record in records:
-                row = [record.get(column, "") for column in full_header]
-                writer.writerow(row)
+                writer.writerow(full_header)
 
-    
+                for record in records:
+                    row = [record.get(column, "") for column in full_header]
+                    writer.writerow(row)
+
+    except Exception:
+        record = {
+            "fecha": register.return_date(),
+            "dataset": original_path.parent.name,
+            "operacion": "Insert",
+            "cantidad": 0,
+            "estado": "ERROR"
+        }
+
+        register.register_operation(record)
+
