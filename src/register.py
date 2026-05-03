@@ -1,7 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 
-base_route = Path().absolute()
+base_route = Path().absolute().parent.parent
 arch_route = Path(base_route) / "logs"/ "operations.log"
 
 def return_date():
