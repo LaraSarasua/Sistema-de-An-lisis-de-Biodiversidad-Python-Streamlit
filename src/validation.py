@@ -2,9 +2,8 @@ import csv
 from pathlib import Path
 from datetime import datetime
 
-file_route = Path("..") / "raw_datasets" / "inaturalist-filtered" / "observations.csv"
-delimiter = ","
-encoding ="UTF-8"
+from numpy import record
+
 
 LatMax = 56.0
 
@@ -16,7 +15,7 @@ LonMin = 35.0
 
 ## Punto A
 
-def latitude_longitude_range90(filePath, encod, delim):
+def latitude_longitude_range90(filePath, delim, encod):
 
     """
     Identifies invalid geographic records in a dataset by checking if coordinates 
@@ -61,7 +60,20 @@ def latitude_longitude_range90(filePath, encod, delim):
 
 ## Punto B
 
-def search_pos (filePath, encod, delim):
+def search_pos (filePath, delim, encod):
+    """
+
+    Searches for the positions of latitude and longitude columns in a dataset.
+
+    Args:
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        tuple: A tuple containing the positions of the latitude and longitude columns. 
+               If a column is not found, its position will be -1.
+    """
     with open (filePath, encoding = encod) as file:
         reader = csv.reader(file, delimiter = delim)
         header = next(reader)
@@ -77,7 +89,19 @@ def search_pos (filePath, encod, delim):
     return latPos,lonPos
 
 
-def exist_decimalLatitude_decimalLongitude (record, latPos, lonPos):
+def exist_decimalLatitude_decimalLongitude (record , latPos, lonPos):
+    """
+
+    Checks if either latitude or longitude is missing in a record.
+
+    Args:
+        record (list): A list representing a single record from the dataset.
+        latPos (int): The position of the latitude column in the record.
+        lonPos (int): The position of the longitude column in the record.
+
+    Returns:
+        bool: True if either latitude or longitude is missing, False otherwise.
+    """
     exist = False
     lat = record[latPos]
     lon = record[lonPos]
@@ -93,20 +117,47 @@ def exist_decimalLatitude_decimalLongitude (record, latPos, lonPos):
 
 ## Punto C
 
-def date_validation (date):
+#def date_validation (date):
 
-    if (datetime.strptime(date, "%d/%m/%y")):
+   #if datetime.strptime(date, "%d/%m/%y"):
+    #    return True
+   #else: 
+  #       return False
+def date_validation(date):
+    """
+
+    Validates if a given date string is in the format "dd/mm/yy" and can be parsed into a date object.
+
+    Args:        
+        date (str): The date string to validate.
+
+    Returns:        
+        bool: True if the date is valid and in the correct format, False otherwise.
+
+    """
+    try:
+        datetime.strptime(date, "%d/%m/%y")
         return True
-    else :
+    except ValueError:
         return False
-
 
 
 
 
 ## Punto D
 
-def id_duplicate (filePath, encod, delim):
+def id_duplicate (filePath, delim, encod):
+    """
+    Identifies duplicate IDs in a dataset.
+
+    Args:        
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        tuple: A tuple containing the number of duplicate IDs and the list of duplicate IDs.
+    """
     idList = []
     idListDuplicated = []
     with open (filePath, encoding= encod) as file:
@@ -126,6 +177,15 @@ def id_duplicate (filePath, encod, delim):
 ## Punto E
 
 def countrycode_validation(countryCode):
+    """Validates if a given country code is valid.  
+    A valid country code is a two-letter code that consists of only alphabetic characters.
+
+    Args:
+        countryCode (str): The country code to validate.
+
+    Returns:
+        bool: True if the country code is valid, False otherwise.
+    """
 
     if (len(countryCode) != 2) or (not countryCode.isalpha()):
         return False
@@ -138,7 +198,16 @@ def countrycode_validation(countryCode):
 
 ## Punto F
 
-def coordinateUncertaintyInMeters_validation(record):
+def coordinateuncertaintyinmeters_validation(record):
+    """Validates the "coordinateUncertaintyInMeters" field in a record.
+    The value must be a non-negative number and should not exceed 100 meters.
+
+    Args:
+        record (dict): A dictionary representing a single record from the dataset.
+
+    Returns:
+        bool: True if the coordinate uncertainty is valid, False otherwise.
+    """
 
     rawcoor = record["coordinateUncertaintyInMeters"]
     
@@ -159,7 +228,18 @@ def coordinateUncertaintyInMeters_validation(record):
 
 ## Punto G
 
-def records_amount(filePath, encod, delim):
+def records_amount(filePath, delim, encod):
+    """
+    Counts the total number of records in a dataset, excluding the header.
+
+    Args:        
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        int: The total number of records in the dataset.
+    """
     with open(filePath, encoding=encod) as file:
         reader = csv.reader(file, delimiter=delim)
         next(reader)
@@ -167,7 +247,18 @@ def records_amount(filePath, encod, delim):
     return count
 
 
-def records_with_invalid_dates(filePath, encod, delim):
+def records_with_invalid_dates(filePath, delim, encod):
+    """
+    Identifies records in a dataset that contain invalid dates in the "eventDate" field.
+
+    Args:           
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        list: A list of records with invalid dates.
+    """
     invalid_dates = []
     with open(filePath, encoding=encod) as file:
         reader = csv.DictReader(file, delimiter=delim)
@@ -178,23 +269,52 @@ def records_with_invalid_dates(filePath, encod, delim):
     return invalid_dates
 
 
-#def taxonimic_information_validation(record):
+def taxonimic_information_validation(filePath, delim, encod):
+    """
+    Validates the taxonomic information in a dataset by checking if the "kingdom", "phylum", "class", "family", and "scientificName" fields are not empty.
+
+    Args:           
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+    Returns:        
+        list: A list of records with invalid taxonomic information.
+    """
+    taxonimic_invalid_records = []
+    with open(filePath, encoding=encod) as file:
+        reader = csv.DictReader(file, delimiter=delim)
+        for record in reader:
+            if (record["kingdom"] == "") or (record["phylum"] == "") or (record["class"] == "") or (record["family"] == "") or (record["scientificName"] == ""):
+                taxonimic_invalid_records.append(record)
+    return taxonimic_invalid_records
 
 
-def dataset_quality_summary(filePath, encod, delim):
+def dataset_quality_summary(filePath, delim, encod):
+    """
+    Generates a summary of the dataset quality by counting total records, invalid coordinates, invalid dates, duplicated IDs, and records with invalid taxonomic information.
 
-    invalid_coordinates, coordinates_aux = latitude_longitude_range90(filePath, encod, delim)
-    duplicated_aux, duplicated_ids = id_duplicate(filePath, encod, delim)
+    Args:        
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        tuple: A tuple containing the summary dictionary and the quality report string.
+    """
+
+    invalid_coordinates, coordinates_aux = latitude_longitude_range90(filePath, delim, encod)
+    duplicated_aux, duplicated_ids = id_duplicate(filePath, delim, encod)
+
 
     summary = {
-        "total_records": records_amount(filePath, encod, delim),
+        "total_records": records_amount(filePath, delim, encod),
         "invalid_coordinates_records": invalid_coordinates,
-        "invalid_dates_records": records_with_invalid_dates(filePath, encod, delim),
+        "invalid_dates_records": records_with_invalid_dates(filePath, delim, encod),
         "duplicated_ids": duplicated_ids,
-        "records_with_invalid_taxonimic_information": None,
+        "records_with_invalid_taxonimic_information": taxonimic_information_validation(filePath, delim, encod),
     }
     
-    report = (f"El dataset contiene un total de {summary['total_records']} registros, de los cuales {summary['invalid_coordinates_records']} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y {len(summary['duplicated_ids'])} tienen IDs duplicados. \n")
+    report = (f"El dataset contiene un total de {len(summary['total_records'])} registros, de los cuales {len(summary['invalid_coordinates_records'])} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y {len(summary['duplicated_ids'])} tienen IDs duplicados. \n")
 
     return summary, report
 
@@ -204,7 +324,18 @@ def dataset_quality_summary(filePath, encod, delim):
 
 ## Punto H
 
-def south_america_validation(filePath, encod, delim):
+def south_america_validation(filePath, delim, encod):
+    """
+    Filters records in a dataset to include only those that fall within the geographic boundaries of South America.
+
+    Args:
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        list: A list of records that are located within the geographic boundaries of South America.
+    """
 
     south_america_records = []
     with open(filePath, encoding=encod) as file:
@@ -221,3 +352,69 @@ def south_america_validation(filePath, encod, delim):
                 except ValueError:
                     print(f"Invalid latitude or longitude value: {lat}, {lon}")
     return south_america_records
+
+
+## Punto I
+
+
+def all_latitude_validations(filePath, delim, encod):
+    """
+    Identifies records with invalid latitude values in a dataset.
+    Args:
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        list: A list of records with invalid latitude values.
+    """
+
+    invalid_coordinates, aux = latitude_longitude_range90(filePath, delim, encod)
+
+    latitude_invalid_records = []
+
+    for record in invalid_coordinates:
+        lat = record["decimalLatitude"]
+        if (lat == ""):
+            record["decimalLatitude"] = None
+        else: 
+            try:
+                latFloat = float(lat)
+                if not (-90.0 < latFloat < 90.0):
+                    latitude_invalid_records.append(record)
+            except ValueError:
+                latitude_invalid_records.append(record)
+
+    return latitude_invalid_records
+
+
+
+def all_longitude_validations(filePath, delim, encod):
+
+    """ Identifies records with invalid longitude values in a dataset.
+    
+    Args:
+        filePath (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        encod (str): Encoding of the file.
+
+    Returns:
+        list: A list of records with invalid longitude values.
+    """
+    invalid_coordinates, _ = latitude_longitude_range90(filePath, delim, encod)
+
+    longitude_invalid_records = []
+
+    for record in invalid_coordinates:
+        lon = record["decimalLongitude"]
+        if (lon == ""):
+            longitude_invalid_records.append(record)
+        else:
+            try:
+                lonFloat = float(lon)
+                if not (-180.0 < lonFloat < 180.0):
+                    longitude_invalid_records.append(record)
+            except ValueError:
+                longitude_invalid_records.append(record)    
+
+    return longitude_invalid_records
