@@ -24,6 +24,7 @@ list_xeno=["ocurrenceID", "catalogNumber", "basisOfRecord", "collectionCode", "d
 "preparations", "references", "Associated Taxa", "rightsHolder", "license"]
 
 
+
 required_fields = ["scientificName","kingdom", "family","genus"]
 date_fields = [ "eventDate","eventTime","verbatimEventDate","dateIdentified","modified"]
 
@@ -131,7 +132,7 @@ def validate_record(record):
 
     
        if key == "coordinateUncertaintyInMeters":
-          if not validation.coordinateUncertaintyInMeters_validation(value):
+          if not validation.coordinateUncertaintyInMeters_validation(record):
               return False
 
     
@@ -363,7 +364,8 @@ Returns:
 
             current_id += 1
 
-   
+    if not valid_operation:
+        print("No se generó el archivo porque hubo registros inválidos.")
     else:
         with open(output_path, "w", encoding=encoding, newline="") as file:
             writer = csv.writer(file, delimiter=delimiter)
