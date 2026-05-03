@@ -1,10 +1,6 @@
 import csv
 from pathlib import Path
 
-file_route = Path("..") / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt"
-delimiter = "\t"
-encoding = "UTF-8"
-
 def temporal_coverage_summary(route, delim, enc):
     """
     Computes the temporal coverage of Iadiza dataset by identifying the earliest
@@ -46,10 +42,6 @@ def temporal_coverage_summary(route, delim, enc):
 
     return {"min_date": min_date, "max_date": max_date}
 
-print(temporal_coverage_summary(file_route, delimiter, encoding))
-#Imprime {'min_date': '2001-09-14', 'max_date': '2016-09-15'}
-
-
 def generate_output_name(input_path):
     """
     Generates a new file name based on the original one,
@@ -57,11 +49,11 @@ def generate_output_name(input_path):
     """
     
     input_path = Path(input_path)
-    name = input_path.name
+    name = input_path.name 
 
     if "." in name:
          base,extension = name.split(".", 1)
-         new_name = base + "_filtered." + extension
+         new_name = base + "_filtered." + extension 
     else:
          new_name = name + "_filtered"
     
