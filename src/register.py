@@ -10,21 +10,27 @@ def return_date():
     return date_frmt
 
 
-def register_operation(dataset, operation, cant):
+def register_operation(record):
     """
     Logs the details of an operation performed on a dataset 
     into the operations log file.
 
     Args:
-        dataset (str): The name of the dataset being modified (e.g., 'iNaturalist').
-        operation (str): The type of operation executed (e.g., 'INSERT', 'DELETE', 'UPDATE').
-        cant (int): The number of records affected by the operation.
-
+        record (dict) : A dictionary containing the values for the log message.
     Returns:
         None: This function does not return any value.
     """
-    time = return_date()
-    msg_log = f"{time} | {dataset} | {operation} | {cant} registros\n"
-    
+
+    time = record["fecha"]
+    dataset = record["dataset"]
+    op = record["operacion"]
+    cant_records = record["cantidad"]
+    state = record["estado"]
+
+    if state == "ERROR":
+        msg_log = f"{time} | {dataset} | {op} | {cant_records} registros | {record.get("estado")} \n"
+    else:   
+        msg_log = f"{time} | {dataset} | {op} | {cant_records} registros \n"
+
     with open(arch_route, "a", encoding="utf-8") as file:
         file.write(msg_log)

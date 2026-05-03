@@ -42,7 +42,7 @@ def search_records(route, delim, enc, filters):
         record = {
             "fecha": register.return_date(),
             "dataset": route.parent.name,
-            "operacion": "Modifications",
+            "operacion": "UPDATE",
             "cantidad": 0,
             "estado": "ERROR"
         }
@@ -120,11 +120,11 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
                     found = True
                 writer.writerow(record)
 
-        if error_msg is not None:
+        if error_msg is not None:  #si se levantó una excepción
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
-                "operacion": "Modification",
+                "operacion": "UPDATE",
                 "cantidad": 0,
                 "estado": "ERROR"
             }
@@ -132,23 +132,23 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
             register.register_operation(record)
             return f"Error de validación: {error_msg} El archivo fue creado como copia exacta sin modificaciones."
 
-        elif found:
+        elif found: #Si el registro se actualizó
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
-                "operacion": "Modification",
-                "cantidad": 0,
-                "estado": "ERROR"
+                "operacion": "UPDATE",
+                "cantidad": 1,
+                "estado": ""
             }
 
             register.register_operation(record)
             return f"Registro con ID {id_record} actualizado correctamente."
 
-        else:
+        else: #Si hubo algún error para encontrar el registro (por usuario)
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
-                "operacion": "Modification",
+                "operacion": "UPDATE",
                 "cantidad": 0,
                 "estado": "ERROR"
             }
@@ -160,7 +160,7 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
         record = {
             "fecha": register.return_date(),
             "dataset": og_route.parent.name,
-            "operacion": "Modification",
+            "operacion": "UPDATE",
             "cantidad": 0,
             "estado": "ERROR"
         }
@@ -174,7 +174,7 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
         record = {
             "fecha": register.return_date(),
             "dataset": og_route.parent.name,
-            "operacion": "Modification",
+            "operacion": "UPDATE",
             "cantidad": 0,
             "estado": "ERROR"
         }

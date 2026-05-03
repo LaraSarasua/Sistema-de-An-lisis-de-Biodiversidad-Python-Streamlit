@@ -371,7 +371,7 @@ Returns:
             record = {
                 "fecha": register.return_date(),
                 "dataset": original_path.parent.name,
-                "operacion": "Insert",
+                "operacion": "INSERT",
                 "cantidad": 0,
                 "estado": "ERROR"
             }
@@ -391,7 +391,7 @@ Returns:
         record = {
             "fecha": register.return_date(),
             "dataset": original_path.parent.name,
-            "operacion": "Insert",
+            "operacion": "INSERT",
             "cantidad": 0,
             "estado": "ERROR"
         }

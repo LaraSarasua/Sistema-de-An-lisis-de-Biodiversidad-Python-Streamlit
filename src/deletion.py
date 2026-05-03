@@ -60,7 +60,8 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
             "fecha": register.return_date(),
             "dataset": input_path.parent.name,
             "operacion": "DELETE",
-            "cantidad": deleted
+            "cantidad": deleted,
+            "estado": ""
         }
         register.register_operation(record)
 
@@ -151,7 +152,8 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
             "fecha": register.return_date(),
             "dataset": input_path.parent.name,
             "operacion": "DELETE",
-            "cantidad": deleted
+            "cantidad": deleted,
+            "estado": ""
         }
         register.register_operation(record)               
 
@@ -280,7 +282,8 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
             "fecha": register.return_date(),
             "dataset": input_path.parent.name,
             "operacion": "DELETE",
-            "cantidad": deleted
+            "cantidad": deleted,
+            "estado": ""
         }
         register.register_operation(record)
         
@@ -417,7 +420,8 @@ def sanitize_dataset(input_path, delimiter, encoding):
             "total_records": total,
             "deleted_records": deleted,
             "percentage_deleted": percentage,
-            "reasons": reasons
+            "reasons": reasons,
+            "estado": ""
         }
 
         print("SANITIZATION REPORT")
@@ -433,7 +437,8 @@ def sanitize_dataset(input_path, delimiter, encoding):
             "fecha": register.return_date(),
             "dataset": input_path.parent.name,
             "operacion": "DELETE",
-            "cantidad": deleted
+            "cantidad": deleted,
+            "estado": ""
         }
         register.register_operation(record)    
 
