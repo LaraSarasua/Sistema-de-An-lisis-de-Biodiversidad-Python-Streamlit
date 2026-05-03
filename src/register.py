@@ -28,9 +28,9 @@ def register_operation(record):
     state = record["estado"]
 
     if state == "ERROR":
-        msg_log = f"{time} | {dataset} | {op} | {cant_records} registros | {record.get("estado")} \n"
+        msg_log = f"{time} | {dataset} | {op} | {cant_records} records | {record.get("estado")} \n"
     else:   
-        msg_log = f"{time} | {dataset} | {op} | {cant_records} registros \n"
+        msg_log = f"{time} | {dataset} | {op} | {cant_records} record(s) \n"
 
     with open(arch_route, "a", encoding="utf-8") as file:
         file.write(msg_log)
