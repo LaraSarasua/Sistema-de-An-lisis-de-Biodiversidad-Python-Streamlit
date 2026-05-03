@@ -29,7 +29,9 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
 
     new_name = generate_output_name(input_path)
     
-    output_path = Path("processed_datasets")
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    output_path = BASE_DIR / "processed_datasets"
+    output_path.mkdir(parents=True, exist_ok=True)
 
     deleted = 0
 
@@ -94,13 +96,15 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
 
      new_name = generate_output_name(input_path)
 
-     output_dir = Path("processed_datasets")
+     BASE_DIR = Path(__file__).resolve().parent.parent
+     output_path = BASE_DIR / "processed_datasets"
+     output_path.mkdir(parents=True, exist_ok=True)
 
      deleted = 0
 
 
      with open(input_path, encoding=encoding) as infile, \
-          open(output_dir / new_name, "w", encoding=encoding, newline="") as outfile:
+          open(output_path / new_name, "w", encoding=encoding, newline="") as outfile:
 
           reader = csv.DictReader(infile, delimiter=delimiter)
 
@@ -172,7 +176,9 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
      if not input_path.exists():
         raise FileNotFoundError("Input dataset not found.")
      
-     output_path = Path("processed_datasets")
+     BASE_DIR = Path(__file__).resolve().parent.parent
+     output_path = BASE_DIR / "processed_datasets"
+     output_path.mkdir(parents=True, exist_ok=True)
 
      new_name = generate_output_name(input_path)
 
@@ -272,7 +278,9 @@ def sanitize_dataset(input_path, delimiter, encoding):
         raise FileNotFoundError("Input dataset not found.")
 
     new_name = generate_output_name(input_path)
-    output_path = Path("processed_datasets")
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    output_path = BASE_DIR / "processed_datasets"
+    output_path.mkdir(parents=True, exist_ok=True)
 
     total = 0
     deleted = 0
@@ -329,7 +337,7 @@ def sanitize_dataset(input_path, delimiter, encoding):
                 invalid = True
 
             #validacion uncertainty
-            if not coordinateUncertaintyInMeters_validation(record):
+            if not coordinateuncertaintyinmeters_validation(record):
                 reasons["invalid_uncertainty"] += 1
                 invalid = True
 
