@@ -1,11 +1,7 @@
 import csv
 from pathlib import Path
 from utils import generate_output_name
-from validation import (
-    date_validation,
-    countrycode_validation,
-    coordinateUncertaintyInMeters_validation
-)
+from validation import *
 
 #FUNCION 6a
 
