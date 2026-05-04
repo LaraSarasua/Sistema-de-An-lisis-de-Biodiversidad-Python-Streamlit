@@ -81,7 +81,7 @@ def search_pos (filePath, delim, encod):
         header = next(reader)
         latPos = -1
         lonPos = -1
-        for i,key in enumerate(header):
+        for i,key in enumerate(header, start=1):
             if key == "decimalLatitude" or key == "latitudeDecimal":
                 latPos = i
             if key == "decimalLongitude" or key == "longitudeDecimal":
@@ -142,7 +142,7 @@ def date_validation(date):
     """
 
     try:
-        datetime.strptime(date, "%d/%m/%y")
+        datetime.strptime(date, "%Y-%m-%d")
         return True
     except ValueError:
         return False
@@ -162,19 +162,21 @@ def id_duplicate (filePath, delim, encod):
         encod (str): Encoding of the file.
 
     Returns:
-        tuple: A tuple containing the number of duplicate IDs and the list of duplicate IDs.
+        dict: A dictionary where the keys are the duplicated IDs and the values are the counts of how many times each ID is duplicated.
     """
     idList = []
-    idListDuplicated = []
+    idDictDuplicated = {}
     with open (filePath, encoding= encod) as file:
         reader = csv.reader(file, delimiter=delim)
         next(reader)
         for record in reader:
             if (record[0] in idList):
-                idListDuplicated.append(record[0])
+                if record[0] not in idDictDuplicated:
+                    idDictDuplicated[record[0]] = 0
+                idDictDuplicated[record[0]] = idDictDuplicated.get(record[0], 0) + 1
             else:
                 idList.append(record[0])
-    return len(idListDuplicated), idListDuplicated
+    return idDictDuplicated
 
 
 
@@ -204,20 +206,17 @@ def countrycode_validation(countryCode):
 
 ## Punto F
 
-def coordinateuncertaintyinmeters_validation(record):
-
-    """Validates the "coordinateUncertaintyInMeters" field in a record.
-    The value must be a non-negative number and should not exceed 100 meters.
-
+def coordinateuncertaintyinmeters_validation(record, column_id):
+    """Validates the "coordinateUncertaintyInMeters" value in a record.
+    The value is considered valid if it is a non-negative number and does not exceed 100 meters.
     Args:
-        record (dict): A dictionary representing a single record from the dataset.
-
+        record (list): A list representing a single record from the dataset.
+        column_id (int): The index of the "coordinateUncertaintyInMeters" column in the record.
     Returns:
-        bool: True if the coordinate uncertainty is valid, False otherwise.
+        bool: True if the "coordinateUncertaintyInMeters" value is valid, False otherwise
     """
 
-
-    rawcoor = record["coordinateUncertaintyInMeters"]
+    rawcoor = record[column_id]
     
     try:
         coor = float(rawcoor)
@@ -318,7 +317,7 @@ def dataset_quality_summary(filePath, delim, encod):
 
 
     invalid_coordinates, coordinates_aux = latitude_longitude_range90(filePath, delim, encod)
-    duplicated_aux, duplicated_ids = id_duplicate(filePath, delim, encod)
+    duplicated_ids = id_duplicate(filePath, delim, encod)
 
 
     summary = {
@@ -329,7 +328,7 @@ def dataset_quality_summary(filePath, delim, encod):
         "records_with_invalid_taxonimic_information": taxonimic_information_validation(filePath, delim, encod),
     }
     
-    report = (f"El dataset contiene un total de {len(summary['total_records'])} registros, de los cuales {len(summary['invalid_coordinates_records'])} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y {len(summary['duplicated_ids'])} tienen IDs duplicados. \n")
+    report = (f"El dataset contiene un total de {(summary['total_records'])} registros, de los cuales {len(summary['invalid_coordinates_records'])} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y {len(summary['duplicated_ids'])} tienen IDs duplicados. \n")
 
     return summary, report
 
@@ -352,7 +351,7 @@ def south_america_validation(filePath, delim, encod):
     Returns:
         list: A list of records that are located within the geographic boundaries of South America.
     """
-
+    #print(LatMin, LatMax, LonMin, LonMax)
     south_america_records = []
     with open(filePath, encoding=encod) as file:
         reader = csv.DictReader(file, delimiter=delim)

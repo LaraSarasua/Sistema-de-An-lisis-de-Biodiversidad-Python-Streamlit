@@ -60,3 +60,72 @@ def generate_output_name(input_path):
     return new_name
 
 
+def ret_first_record(route, delim, enc):
+    """
+    Reads the first record of a file and returns it as a list of values.
+
+    Args:
+        route (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        enc (str): Encoding of the file.
+    Returns:
+        list: The first record of the file as a list of values.
+    """
+    with open(route, encoding=enc) as file:
+        reader = csv.reader(file, delimiter=delim)
+        next(reader) 
+        first_record = next(reader)
+    return first_record
+    
+def ret_first_date(route, delim, enc):
+    """
+    Reads the first record of a file and returns the value of the date column.
+    Args:
+        route (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        enc (str): Encoding of the file.
+    Returns:
+        str: The value of the date column in the first record.
+    """
+    with open(route, encoding=enc) as file:
+        reader = csv.DictReader(file, delimiter=delim)
+        first_record = next(reader)
+        date = first_record.get("modified") or first_record.get("eventDate")
+        date_final = date.split("T")[0] if date else None
+        return date_final
+
+def ret_first_countrycode(route, delim, enc):
+    """
+    Reads the first record of a file and returns the value of the country code column.
+    Args:
+        route (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        enc (str): Encoding of the file.
+    Returns:
+        str: The value of the country code column in the first record.
+    """
+    with open(route, encoding=enc) as file:
+        reader = csv.DictReader(file, delimiter=delim)
+        first_record = next(reader)
+        countrycode = first_record.get("countryCode")
+        return countrycode
+    
+def ret_coordinateUncertaintyInMeters_column(route, delim, enc):
+    """
+    Reads the header of a file and returns the number of column that contains
+    the coordinate uncertainty in meters.
+
+    Args:
+        route (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        enc (str): Encoding of the file.
+
+    Returns:
+        int: The number of column that contains the coordinate uncertainty in meters.
+    """
+    with open(route, encoding=enc) as file:
+        reader = csv.reader(file, delimiter=delim)
+        header = next(reader)
+        for i, column in enumerate(header):
+            if column == "coordinateUncertaintyInMeters":
+                return i
