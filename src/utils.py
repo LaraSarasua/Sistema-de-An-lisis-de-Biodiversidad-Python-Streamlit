@@ -1,5 +1,6 @@
 import csv
 from pathlib import Path
+from datetime import datetime   
 
 def temporal_coverage_summary(route, delim, enc):
     """
@@ -12,33 +13,24 @@ def temporal_coverage_summary(route, delim, enc):
         enc (str): Encoding of the file.
 
     Returns:
-       None
+        dict: A dictionary containing the minimum and maximum dates found in the dataset.
     """
-    max_date = None
     min_date = None
-    column_position = -1
-
+    max_date = None
     with open(route, encoding=enc) as file:
-            reader = csv.reader(file, delimiter=delim)
-            
-            header = next(reader)
-            for i,column in enumerate(header):
-                if column == "modified":
-                    column_position = i
-                    break
-            if column_position != -1:
-                for record in reader:
-                    date_str = record[column_position]
-                    #print(date_str)
-                    if date_str:
-                            date = date_str.split("T")[0]
-                            
-                            if min_date is None or date < min_date:
-                                 min_date = date
-
-                            if max_date is None or date > max_date:
-                                 max_date = date
-                        
+        reader = csv.DictReader(file, delimiter=delim)
+        for row in reader:
+            date_str = row.get("modified")
+            if date_str:
+                date_str = date_str.split("T")[0] 
+                try:
+                    date = datetime.strptime(date_str, "%Y-%m-%d").date()
+                    if min_date is None or date < min_date:
+                        min_date = date
+                    if max_date is None or date > max_date:
+                        max_date = date
+                except ValueError:
+                    continue
 
     return {"min_date": min_date, "max_date": max_date}
 
