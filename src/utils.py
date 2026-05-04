@@ -68,6 +68,23 @@ def ret_first_record(route, delim, enc):
         next(reader) 
         first_record = next(reader)
     return first_record
+
+def ret_first_dictrecord(route, delim, enc):
+    """
+    Reads the first record of a file and returns it as a dictionary.
+
+    Args:
+        route (str): Path to the file.
+        delim (str): Delimiter used to separate values in the file.
+        enc (str): Encoding of the file.
+    Returns:
+        dict: The first record of the file as a dictionary.
+    """
+    with open(route, encoding=enc) as file:
+        reader = csv.DictReader(file, delimiter=delim)
+        next(reader) 
+        first_dictrecord = next(reader)
+    return first_dictrecord
     
 def ret_first_date(route, delim, enc):
     """
@@ -102,7 +119,7 @@ def ret_first_countrycode(route, delim, enc):
         countrycode = first_record.get("countryCode")
         return countrycode
     
-def ret_coordinateUncertaintyInMeters_column(route, delim, enc):
+def ret_coordinateuncertaintyinmeters_column(route, delim, enc):
     """
     Reads the header of a file and returns the number of column that contains
     the coordinate uncertainty in meters.
