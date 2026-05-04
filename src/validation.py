@@ -215,26 +215,27 @@ def countrycode_validation(countryCode):
 
 ## Punto F
 
-def coordinateuncertaintyinmeters_validation(record, column_id):
+def coordinateuncertaintyinmeters_validation(record):
     """Validates the "coordinateUncertaintyInMeters" value in a record.
     The value is considered valid if it is a non-negative number and does not exceed 100 meters.
     Args:
-        record (list): A list representing a single record from the dataset.
-        column_id (int): The index of the "coordinateUncertaintyInMeters" column in the record.
+        record (dict): A dictionary representing a single record from the dataset.
     Returns:
         bool: True if the "coordinateUncertaintyInMeters" value is valid, False otherwise
     """
 
-    rawcoor = record[column_id]
-    
+    try:
+        rawcoor = record["coordinateUncertaintyInMeters"]
+    except (KeyError, TypeError):
+        print("The 'coordinateUncertaintyInMeters' field is missing or not accessible in the record.")
+        return False
+
     try:
         coor = float(rawcoor)
-        if coor < 0:
-            return False
-        elif coor > 100:
-            return False
-        else:
+        if 0 <= coor <= 100:
             return True
+        else:
+            return False
     except (ValueError, TypeError):
         return False
 
