@@ -404,7 +404,7 @@ def sanitize_dataset(input_path, delimiter, encoding):
                     invalid = True
 
                 #validacion uncertainty
-                if not coordinateUncertaintyInMeters_validation(record):
+                if not coordinateuncertaintyinmeters_validation(record):
                     reasons["invalid_uncertainty"] += 1
                     invalid = True
 
