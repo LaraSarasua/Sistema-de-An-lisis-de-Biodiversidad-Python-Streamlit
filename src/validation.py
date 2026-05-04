@@ -5,13 +5,13 @@ from datetime import datetime
 from numpy import record
 
 
-LatMax = 56.0
+LatMax = 12.0
 
-LatMin = 12.0
+LatMin = -56.0
 
-LonMax = 81.0
+LonMax = -34.0
 
-LonMin = 35.0
+LonMin = -81.0
 
 ## Punto A
 
@@ -40,8 +40,14 @@ def latitude_longitude_range90(filePath, delim, encod):
         
         #si existen las columnas recorro el reader y guardo los registros donde latitud y longitud sean numericos y esten dentro del rango permitido
         for record in reader:
-            lat = record["decimalLatitude"]
-            lon = record["decimalLongitude"]
+            try:
+                lat = record["decimalLatitude"] 
+            except KeyError:
+                lat = record["latitudeDecimal"]
+            try:                
+                lon = record["decimalLongitude"]
+            except KeyError:    
+                lon = record["longitudeDecimal"]
             if (lat == "") or (lon == ""):
                 invalid.append(record)
             else: 
@@ -50,7 +56,7 @@ def latitude_longitude_range90(filePath, delim, encod):
                     lonFloat = float(lon)
                     if not ((-90.0 < latFloat < 90.0) and (-180.0 < lonFloat < 180.0)):
                         invalid.append(record)
-                except ValueError:
+                except (ValueError, TypeError):
                     invalid.append(record)
     return invalid, len(invalid)
 
@@ -144,7 +150,7 @@ def date_validation(date):
     try:
         datetime.strptime(date, "%Y-%m-%d")
         return True
-    except ValueError:
+    except (ValueError, TypeError):
         return False
 
 
@@ -194,11 +200,14 @@ def countrycode_validation(countryCode):
     Returns:
         bool: True if the country code is valid, False otherwise.
     """
-
-    if (len(countryCode) != 2) or (not countryCode.isalpha()):
+    try:
+        countryCode = str(countryCode)
+        if (len(countryCode) != 2) or (not countryCode.isalpha()):
+            return False
+        else:
+            return True
+    except (ValueError, TypeError):
         return False
-    else:
-        return True
 
 
 
@@ -226,7 +235,7 @@ def coordinateuncertaintyinmeters_validation(record, column_id):
             return False
         else:
             return True
-    except ValueError:
+    except (ValueError, TypeError):
         return False
 
 
@@ -295,7 +304,7 @@ def taxonimic_information_validation(filePath, delim, encod):
     with open(filePath, encoding=encod) as file:
         reader = csv.DictReader(file, delimiter=delim)
         for record in reader:
-            if (record["kingdom"] == "") or (record["phylum"] == "") or (record["class"] == "") or (record["family"] == "") or (record["scientificName"] == ""):
+            if (record["kingdom"] == "") or (record["family"] == "") or (record["scientificName"] == ""):
                 taxonimic_invalid_records.append(record)
     return taxonimic_invalid_records
 
@@ -328,7 +337,7 @@ def dataset_quality_summary(filePath, delim, encod):
         "records_with_invalid_taxonimic_information": taxonimic_information_validation(filePath, delim, encod),
     }
     
-    report = (f"El dataset contiene un total de {(summary['total_records'])} registros, de los cuales {len(summary['invalid_coordinates_records'])} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y {len(summary['duplicated_ids'])} tienen IDs duplicados. \n")
+    report = (f"El dataset contiene un total de {(summary['total_records'])} registros, de los cuales {len(summary['invalid_coordinates_records'])} tienen coordenadas inválidas, {len(summary['invalid_dates_records'])} tienen fechas inválidas y hay {len(summary['duplicated_ids'])} ID/s duplicado/s. \n")
 
     return summary, report
 
@@ -356,8 +365,14 @@ def south_america_validation(filePath, delim, encod):
     with open(filePath, encoding=encod) as file:
         reader = csv.DictReader(file, delimiter=delim)
         for record in reader:
-            lat = record["decimalLatitude"]
-            lon = record["decimalLongitude"]
+            try:
+                lat = record["decimalLatitude"] 
+            except KeyError:
+                lat = record["latitudeDecimal"]
+            try:                
+                lon = record["decimalLongitude"]
+            except KeyError:    
+                lon = record["longitudeDecimal"]
             if (lat != "") and (lon != ""): 
                 try:
                     latFloat = float(lat)
@@ -390,7 +405,11 @@ def all_latitude_validations(filePath, delim, encod):
     latitude_invalid_records = []
 
     for record in invalid_coordinates:
-        lat = record["decimalLatitude"]
+        try:
+            lat = record["decimalLatitude"] 
+        except KeyError:
+            lat = record["latitudeDecimal"]
+
         if (lat == ""):
             record["decimalLatitude"] = None
         else: 
@@ -423,7 +442,10 @@ def all_longitude_validations(filePath, delim, encod):
     longitude_invalid_records = []
 
     for record in invalid_coordinates:
-        lon = record["decimalLongitude"]
+        try:                
+            lon = record["decimalLongitude"]
+        except KeyError:    
+            lon = record["longitudeDecimal"]
         if (lon == ""):
             longitude_invalid_records.append(record)
         else:
