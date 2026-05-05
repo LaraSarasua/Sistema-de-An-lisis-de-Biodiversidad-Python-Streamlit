@@ -160,24 +160,14 @@ def ret_distinct_values_count(route, delim, enc, column_name):
         Returns -1 if the column does not exist in the file.
     """
     with open(route,encoding=enc) as file:
-        reader = csv.reader(file,delimiter=delim)
-        header = next(reader)
-        column_position = -1
-        ret_value = 0
-        for i,column in enumerate(header):
-            #print(f'BUSCO SI {column} == {column_name}')
-            if column == column_name:
-                #print('ENCONTRO COLUMNA')
-                column_position = i
-                break
-        if column_position == -1:
-            return -1
-        else:
-            values_list = []
-            for record in reader:
-                #print(record)
-                if record[column_position] not in values_list and record[column_position] != "N/A" and record[column_position].strip() != "":
-                    values_list.append(record[column_position])
+        reader = csv.DictReader(file,delimiter=delim)
+
+       
+        values_list = []
+        for record in reader:
+            #print(record)
+            if record[column_name] not in values_list and record[column_name] != "N/A" and record[column_name].strip() != "":
+                values_list.append(record[column_name])
 
         #print(values_list)
     
@@ -202,27 +192,19 @@ def ret_value_frequencies(route, delim, enc, column_name):
         Returns -1 if the specified column does not exist in the file.
     """
     with open(route,encoding=enc) as file:
-        reader = csv.reader(file,delimiter=delim)
-        header = next(reader)
-        column_position = -1
-        for i,column in enumerate(header):
-            if column == column_name:
-                column_position = i
-                break
-        if column_position == -1:
-            return -1
-        else:
-            freq_dic = {}
-            for record in reader:
-                value = record[column_position]
-                if value == "N/A" or value.strip() == "":
-                    #print('Encontre N/A ...')
-                    continue
-                if value not in freq_dic:
-                    freq_dic[value] = 0
-                freq_dic[value] += 1
+        reader = csv.DictReader(file,delimiter=delim)
+        
+        freq_dic = {}
+        for record in reader:
+            value = record[column_name]
+            if value == "N/A" or value.strip() == "":
+                #print('Encontre N/A ...')
+                continue
+            if value not in freq_dic:
+                freq_dic[value] = 0
+            freq_dic[value] += 1
                 
-        return freq_dic
+    return freq_dic
     
 
 def ret_column_summary_by_type(route, delim, enc, column_name, column_type):
@@ -264,64 +246,56 @@ def ret_column_summary_by_type(route, delim, enc, column_name, column_type):
     """
 
     with open(route,encoding=enc) as file:
-        reader = csv.reader(file,delimiter=delim)
-        header = next(reader)
-        column_position = -1
-        for i,column in enumerate(header):
-            if column == column_name:
-                column_position = i
-                break
-        if column_position == -1:
-            return -1
-        else:
-            match column_type:
-                case "numeric":
-                    max_val = -1
-                    min_val = 10000                    
-                    total = 0
-                    for i,record in enumerate(reader, start=1):
-                        value = int(record[column_position])
-                        if value > max_val:
-                            max_val = value
-                        if value < min_val:
-                            min_val = value
-                        total += value
-                    return {
-                        "min":min_val,
-                        "max":max_val,
-                        "avg":round(total / i,2)
-                    }
-                case "coordinate":
-                    max_val = -1
-                    min_val = 10000                    
-                    total = 0
-                    for i,record in enumerate(reader):
-                        value = float(record[column_position])
-                        if value > max_val:
-                            max_val = value
-                        if value < min_val:
-                            min_val = value
-                    return {
-                        "min":min_val,
-                        "max":max_val,
-                    }
-                case "text":
-                    len_min = 10000
-                    len_max = -1
-                    for record in reader:
-                        value = record[column_position]
-                        if value != "N/A" and value.strip() != "":
-                            #print(value)
-                            if len(value) > len_max:
-                                len_max = len(value)
-                            if len(value) < len_min:
-                                len_min = len(value)
-                    return {
-                        "min_length":len_min,
-                        "max_length":len_max,
-                    }
-                case _:
-                    return -1
+        reader = csv.DictReader(file,delimiter=delim)
+        
+        match column_type:
+            case "numeric":
+                max_val = -1
+                min_val = 10000                    
+                total = 0
+                for i,record in enumerate(reader, start=1):
+                    value = int(record[column_name])
+                    if value > max_val:
+                        max_val = value
+                    if value < min_val:
+                        min_val = value
+                    total += value
+                return {
+                    "min":min_val,
+                    "max":max_val,
+                    "avg":round(total / i,2)
+                }
+            case "coordinate":
+                max_val = -1
+                min_val = 10000                    
+                total = 0
+                for i,record in enumerate(reader):
+                    value = float(record[column_name])
+                    if value > max_val:
+                        max_val = value
+                    if value < min_val:
+                        min_val = value
+                return {
+                    "min":min_val,
+                    "max":max_val,
+                }
+            case "text":
+                len_min = 10000
+                len_max = -1
+                for record in reader:
+                    value = record[column_name]
+                    if value != "N/A" and value.strip() != "":
+                        #print(value)
+                        if len(value) > len_max:
+                            len_max = len(value)
+                        if len(value) < len_min:                                
+                            len_min = len(value)
+                return {
+                    "min_length":len_min,
+                    "max_length":len_max,
+                }
+            case _:
+                return -1
                 
 
 def ret_fully_null_columns(route, delim, enc):
