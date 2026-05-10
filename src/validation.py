@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
 from datetime import datetime
+import reading
 
 from numpy import record
 
@@ -245,24 +246,7 @@ def coordinateuncertaintyinmeters_validation(record):
 
 ## Punto G
 
-def records_amount(filePath, delim, encod):
-    """
-    Counts the total number of records in a dataset, excluding the header.
 
-    Args:        
-        filePath (str): Path to the file.
-        delim (str): Delimiter used to separate values in the file.
-        encod (str): Encoding of the file.
-
-    Returns:
-        int: The total number of records in the dataset.
-    """
-
-    with open(filePath, encoding=encod) as file:
-        reader = csv.reader(file, delimiter=delim)
-        next(reader)
-        count = sum(1 for record in reader)
-    return count
 
 
 def records_with_invalid_dates(filePath, delim, encod):
@@ -331,7 +315,7 @@ def dataset_quality_summary(filePath, delim, encod):
 
 
     summary = {
-        "total_records": records_amount(filePath, delim, encod),
+        "total_records": reading.ret_record_count(filePath, delim, encod),
         "invalid_coordinates_records": invalid_coordinates,
         "invalid_dates_records": records_with_invalid_dates(filePath, delim, encod),
         "duplicated_ids": duplicated_ids,

@@ -125,7 +125,7 @@ def ret_missing_data_perc(route, delim, enc):
         enc (str): Encoding of the file.
 
     Returns:
-        dict[str, float]: Dictionary where keys are column names and values are the
+        dict[str, str]: Dictionary where keys are column names and values are the
         percentage of missing or empty values in each column.
     """
 
