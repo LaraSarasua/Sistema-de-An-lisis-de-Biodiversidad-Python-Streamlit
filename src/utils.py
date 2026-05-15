@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
-from datetime import datetime   
+from datetime import datetime 
+import streamlit as st  
 
 def temporal_coverage_summary(route, delim, enc):
     """
@@ -138,3 +139,40 @@ def ret_coordinateuncertaintyinmeters_column(route, delim, enc):
         for i, column in enumerate(header):
             if column == "coordinateUncertaintyInMeters":
                 return i
+
+def choose_dataset():
+    """
+    Displays a dataset selector and returns the selected dataset information.
+
+    The function allows the user to choose one dataset from a predefined
+    collection and retrieves its corresponding file route, delimiter,
+    and encoding configuration.
+
+    Returns:
+        tuple: A tuple containing:
+            - dataset_name (str): Name of the selected dataset.
+            - file_route (Path): Path to the selected dataset file.
+            - delimiter (str): Delimiter used in the dataset file.
+            - ENCODING (str): Encoding used to read the dataset file.
+    """
+    #PRIMERO ELEGIR DENTRO DE QUÉ DATASET BUSCAR
+    ENCODING = "utf-8"
+    DATASETS = {
+        "Iadiza" : {
+            "file_route" : Path("..")  / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
+            "delimiter" : "\t"
+        },
+        "Inaturalist" : {
+            "file_route" : Path("..") / "raw_datasets" / "inaturalist-filtered" / "media.csv",
+            "delimiter" : ","
+        },
+        "Xeno-canto" : {
+            "file_route" : Path("..") / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt",
+            "delimiter" : ","
+        }   
+    }
+
+    dataset_name = st.selectbox("Elige el dataset: ", DATASETS.keys())
+    file_route = DATASETS[dataset_name]["file_route"]
+    delimiter = DATASETS[dataset_name]["delimiter"]
+    return dataset_name,file_route,delimiter,ENCODING
