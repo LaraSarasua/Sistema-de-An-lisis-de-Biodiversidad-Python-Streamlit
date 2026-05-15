@@ -30,7 +30,8 @@ def search_records(route, delim, enc, filters):
 
                 ok = True
                 for key, value in filters_normalized.items():
-                    if record_normalized[key] != value:
+                    #if record_normalized[key] != value:
+                    if value not in record_normalized.get(key,""):
                         ok = False
                         break
 
