@@ -156,18 +156,20 @@ def choose_dataset():
             - ENCODING (str): Encoding used to read the dataset file.
     """
     #PRIMERO ELEGIR DENTRO DE QUÉ DATASET BUSCAR
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
     ENCODING = "utf-8"
     DATASETS = {
         "Iadiza" : {
-            "file_route" : Path("..")  / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
+            "file_route" : BASE_DIR  / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
             "delimiter" : "\t"
         },
         "Inaturalist" : {
-            "file_route" : Path("..") / "raw_datasets" / "inaturalist-filtered" / "media.csv",
+            "file_route" : BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "media.csv",
             "delimiter" : ","
         },
         "Xeno-canto" : {
-            "file_route" : Path("..") / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt",
+            "file_route" : BASE_DIR / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt",
             "delimiter" : ","
         }   
     }

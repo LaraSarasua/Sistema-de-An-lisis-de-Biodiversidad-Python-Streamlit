@@ -3,7 +3,7 @@ from pathlib import Path
 
 import sys
 
-module_path = (Path("..") / "src").resolve()  #YO EJECUTO DESDE CARPETA APP
+module_path = (Path(__file__).resolve().parent.parent.parent / "src")
 
 if str(module_path) not in sys.path:
     sys.path.append(str(module_path))
