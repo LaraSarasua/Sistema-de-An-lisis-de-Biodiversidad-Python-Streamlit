@@ -2,6 +2,14 @@ import csv
 from pathlib import Path
 from datetime import datetime 
 import streamlit as st  
+import pandas as pd
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+##rutas para generar procesados
+route_iadiza=BASE_DIR/"processed_datasets"/"iadiza.csv"
+route_inaturalist=BASE_DIR/"processed_datasets"/"inaturalist.csv"
+route_xeno=BASE_DIR/"processed_datasets"/"xeno.csv"
 
 def temporal_coverage_summary(route, delim, enc):
     """
@@ -178,3 +186,75 @@ def choose_dataset():
     file_route = DATASETS[dataset_name]["file_route"]
     delimiter = DATASETS[dataset_name]["delimiter"]
     return dataset_name,file_route,delimiter,ENCODING
+
+
+def get_path(name_dataset):
+    """
+    Returns the path of the selected processed dataset.
+
+    Args:
+        name_dataset (str): Dataset selected by the user.
+
+    Returns:
+        Path | None: Dataset path if it exists, otherwise None.
+    """
+
+    if name_dataset == "Iadiza":
+
+        if route_iadiza.exists():
+            return route_iadiza
+
+    elif name_dataset == "Inaturalist":
+
+        if route_inaturalist.exists():
+            return route_inaturalist
+
+    elif name_dataset == "Xeno-canto":
+
+        if route_xeno.exists():
+            return route_xeno
+
+    return None
+
+def get_delim(name_dataset):
+    """
+    Returns the delimiter used by the selected dataset.
+
+    Args:
+        name_dataset (str): Dataset selected by the user.
+
+    Returns:
+        str | None: Dataset delimiter if recognized,
+        otherwise None.
+    """
+
+    if name_dataset == "Iadiza":
+        return "\t"
+
+    elif  name_dataset == "Inaturalist" or name_dataset == "Xeno-canto":
+        return ","
+
+    return None
+def generate_dataframe(name_dataset):
+    """
+    Generates a pandas DataFrame from the selected dataset.
+
+    Args:
+        name_dataset (str): Dataset selected by the user.
+
+    Returns:
+        DataFrame | None: Generated DataFrame if the dataset
+        exists, otherwise None.
+    """
+
+    route = get_path(name_dataset)
+    delim = get_delim(name_dataset)
+
+    if route != None:
+
+        df = pd.read_csv(route,encoding="utf-8",delimiter=delim)
+
+        return df
+
+    return None
+
