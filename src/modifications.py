@@ -94,14 +94,14 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
         try:
             _validate_updates(updates_dict)
         except ValueError as ve:
-            log_entry = {
+            record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
                 "operacion": "UPDATE",
                 "cantidad": 0,
                 "estado": "ERROR"
             }
-            register.register_operation(log_entry)
+            register.register_operation(record)
             return f"Error de validación: {ve}. No se creó el archivo."
 
         with open(og_route, "r", encoding=enc) as og_file, \
@@ -120,7 +120,7 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
                     update_count += 1
                 writer.writerow(record)
 
-        if update_count > 0: # Si el registro se actualizó 1 o más veces
+        if update_count > 0: # Si el registro con el ID recibido se actualizó 1 o más veces
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
