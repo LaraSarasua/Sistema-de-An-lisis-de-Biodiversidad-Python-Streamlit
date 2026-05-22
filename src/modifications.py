@@ -1,7 +1,7 @@
 import csv
 import validation
 import register
-from pathlib import Path
+import os
 
 
 def search_records(route, delim, enc, filters):
@@ -40,16 +40,7 @@ def search_records(route, delim, enc, filters):
 
     except Exception as e:
         print(f"Error al buscar: {e}")
-        record = {
-            "fecha": register.return_date(),
-            "dataset": route.parent.name,
-            "operacion": "UPDATE",
-            "cantidad": 0,
-            "estado": "ERROR"
-        }
-
-        register.register_operation(record)
-
+        
     return records_filtered
 
 def _validate_updates(updates_dict):
@@ -103,7 +94,15 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
         try:
             _validate_updates(updates_dict)
         except ValueError as ve:
-            error_msg = str(ve)
+            log_entry = {
+                "fecha": register.return_date(),
+                "dataset": og_route.parent.name,
+                "operacion": "UPDATE",
+                "cantidad": 0,
+                "estado": "ERROR"
+            }
+            register.register_operation(log_entry)
+            return f"Error de validación: {ve}. No se creó el archivo."
 
         with open(og_route, "r", encoding=enc) as og_file, \
              open(output_route, "w", encoding=enc, newline="") as output_file:
@@ -114,38 +113,28 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
             id_col = reader.fieldnames[0]
             writer.writeheader()
 
-            found = False
+            update_count = 0
             for record in reader:
                 if error_msg is None and record[id_col] == str(id_record):
                     record.update(updates_dict)
-                    found = True
+                    update_count += 1
                 writer.writerow(record)
 
-        if error_msg is not None:  #si se levantó una excepción
+        if update_count > 0: # Si el registro se actualizó 1 o más veces
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
                 "operacion": "UPDATE",
-                "cantidad": 0,
-                "estado": "ERROR"
-            }
-
-            register.register_operation(record)
-            return f"Error de validación: {error_msg} El archivo fue creado como copia exacta sin modificaciones."
-
-        elif found: #Si el registro se actualizó
-            record = {
-                "fecha": register.return_date(),
-                "dataset": og_route.parent.name,
-                "operacion": "UPDATE",
-                "cantidad": 1,
+                "cantidad": update_count,
                 "estado": ""
             }
 
             register.register_operation(record)
             return f"Registro con ID {id_record} actualizado correctamente."
 
-        else: #Si hubo algún error para encontrar el registro (por usuario)
+        else: # Si hubo algún error para encontrar el ID. Elimino el archivo de salida que se había creado.
+            if os.path.exists(output_route):
+                os.remove(output_route)
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
@@ -155,7 +144,7 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
             }
 
             register.register_operation(record)
-            return f"Error. No se encontró el ID {id_record}. El archivo fue creado como copia exacta sin modificaciones."
+            return f"Error. No se encontró el ID {id_record}. No se creó el archivo de salida."
 
     except FileNotFoundError:
         record = {
@@ -171,7 +160,9 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
         return "Error: No se encontró el archivo de origen en la ruta especificada."
 
     except Exception as e:
-
+        # Si ocurre un error inesperado a mitad del proceso, elimino el archivo a medio hacer
+        if os.path.exists(output_route):
+            os.remove(output_route)
         record = {
             "fecha": register.return_date(),
             "dataset": og_route.parent.name,
