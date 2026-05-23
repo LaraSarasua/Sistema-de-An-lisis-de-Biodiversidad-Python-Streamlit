@@ -7,9 +7,12 @@ import pandas as pd
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 ##rutas para generar procesados
+
 route_iadiza=BASE_DIR/"processed_datasets"/"iadiza.csv"
 route_inaturalist=BASE_DIR/"processed_datasets"/"inaturalist.csv"
 route_xeno=BASE_DIR/"processed_datasets"/"xeno.csv"
+
+
 
 def temporal_coverage_summary(route, delim, enc):
     """
@@ -188,53 +191,40 @@ def choose_dataset():
     return dataset_name,file_route,delimiter,ENCODING
 
 
-def get_path(name_dataset):
+
+
+
+
+def get_path_delim(name_dataset):
     """
-    Returns the path of the selected processed dataset.
+Returns the path and delimiter associated with the selected
+dataset if the processed file exists.
 
-    Args:
-        name_dataset (str): Dataset selected by the user.
+Args:
+    name_dataset (str): Dataset selected by the user.
 
-    Returns:
-        Path | None: Dataset path if it exists, otherwise None.
-    """
+Returns:
+    tuple[Path | None, str | None]:
+        - Path of the processed dataset file.
+        - Dataset delimiter.
+        
+        Returns (None, None) if the file does not exist.
+"""
+    
+      
+     
+     
+    dic_dataset={
+    "Iadiza":{"path":route_iadiza,"delim":"\t"},
+    "Inaturalist":{"path":route_inaturalist,"delim":","},
+    "Xeno-canto":{"path":route_xeno,"delim":","}
 
-    if name_dataset == "Iadiza":
+ }
 
-        if route_iadiza.exists():
-            return route_iadiza
+    if dic_dataset[name_dataset]["path"].exists():
+       return dic_dataset[name_dataset]["path"],dic_dataset[name_dataset]["delim"]
+    return None,None
 
-    elif name_dataset == "Inaturalist":
-
-        if route_inaturalist.exists():
-            return route_inaturalist
-
-    elif name_dataset == "Xeno-canto":
-
-        if route_xeno.exists():
-            return route_xeno
-
-    return None
-
-def get_delim(name_dataset):
-    """
-    Returns the delimiter used by the selected dataset.
-
-    Args:
-        name_dataset (str): Dataset selected by the user.
-
-    Returns:
-        str | None: Dataset delimiter if recognized,
-        otherwise None.
-    """
-
-    if name_dataset == "Iadiza":
-        return "\t"
-
-    elif  name_dataset == "Inaturalist" or name_dataset == "Xeno-canto":
-        return ","
-
-    return None
 def generate_dataframe(name_dataset):
     """
     Generates a pandas DataFrame from the selected dataset.
@@ -247,8 +237,7 @@ def generate_dataframe(name_dataset):
         exists, otherwise None.
     """
 
-    route = get_path(name_dataset)
-    delim = get_delim(name_dataset)
+    route,delim=get_path_delim(name_dataset)
 
     if route != None:
 

@@ -22,13 +22,12 @@ utilstreamlit.select_dataset_sidebar()
 
 st.sidebar.divider()
 
-route=utils.get_path(st.session_state["current_dataset"])
+route,delim=utils.get_path_delim(st.session_state["current_dataset"])
 date=register.return_date()
 
 st.sidebar.write(f"Dataset seleccionado: {st.session_state["current_dataset"]}")
 
 if route!=None:
- delim=utils.get_delim(st.session_state["current_dataset"])
  amount=reading.ret_record_count(route,delim,"utf-8")
  st.sidebar.write(f"Cantidad de registros: {amount}")
 else:
