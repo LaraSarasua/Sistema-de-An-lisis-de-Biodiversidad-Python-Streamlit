@@ -173,7 +173,7 @@ def choose_dataset():
             "delimiter" : "\t"
         },
         "Inaturalist" : {
-            "file_route" : BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "media.csv",
+            "file_route" : BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "observations.csv",
             "delimiter" : ","
         },
         "Xeno-canto" : {
