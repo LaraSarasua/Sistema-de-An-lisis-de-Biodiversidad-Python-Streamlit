@@ -219,11 +219,17 @@ def generate_dataframe(name_dataset, use_raw = False):
 
     route,delim=get_path_delim(name_dataset, use_raw=use_raw)
 
-    if route != None:
+    ##en caso de no existir el procesado usa el dataset original
+    
+    if route == None:
+          route,delim=get_path_delim(name_dataset, use_raw=True)
+          
+    
+    df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
+        
+    return df    
+     
+         
 
-        df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
-
-        return df
-
-    return None
+    
 
