@@ -1,5 +1,12 @@
 import streamlit as st
+import csv
+from pathlib import Path
 
+ruta_base = Path(__file__).parent.parent
+log_path = ruta_base / "logs" / "operations.log"
+
+
+header = ["Fecha", "Dataset", "Operación", "Cantidad", "Estado"]
 
 def select_dataset_sidebar():
     """
@@ -21,3 +28,22 @@ def select_dataset_sidebar():
         )
 
     st.session_state["current_dataset"] = dataset_selected
+
+
+
+def count_log(path):
+
+
+  """
+Counts the number of records in a log file.
+
+Args:
+    path (str | Path): Path to the log file.
+
+Returns:
+    int: Total number of records found in the log file.
+"""
+
+  with open(path,"r",encoding="utf-8")as file:    
+       reader=csv.reader(file,delimiter="|")
+       return sum(1 for _ in reader)
