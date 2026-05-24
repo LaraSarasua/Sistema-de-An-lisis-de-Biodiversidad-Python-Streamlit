@@ -12,17 +12,14 @@ if str(module_path) not in sys.path:
 #st.text(module_path)
 import modifications
 import utils
- 
+import reading
+st.set_page_config(layout="wide")
 st.title("Página de Búsqueda")
 
 
-dataset_name,file_route,delimiter,encoding = utils.choose_dataset()
-
-@st.cache_data
-def load_dataframe(route, delim, enc):
-    return pd.read_csv(route, delimiter=delim, encoding=enc, low_memory=False)
-
-df_full = load_dataframe(file_route, delimiter, encoding)
+dataset_name = st.session_state["current_dataset"]
+df_full = utils.generate_dataframe(dataset_name, use_raw=True)
+file_route,delimiter = utils.get_path_delim(dataset_name, use_raw=True)
 columns_list = df_full.columns.to_list()
 
 #EJERCICIO 2.A
@@ -51,7 +48,7 @@ col3,col4,col5 = st.columns(3)
 with col3:
     #Nombre científico (multiple, unicos y no nulos)
     scientific_name_list = df_full[col_scientific_name].dropna().unique().tolist()
-    scientific_name = st.multiselect('Nombre científico: ',scientific_name_list)
+    scientific_names = st.multiselect('Nombre científico: ',scientific_name_list)
 
     #Observador (busqueda libre)
 with col4:
@@ -61,18 +58,18 @@ with col4:
 with col5:
     country_list = df_full[col_country].dropna().unique().tolist()
     if "Xeno-canto" == dataset_name:
-        country = st.multiselect("País: ",country_list)
+        countries = st.multiselect("País: ",country_list)
     else:
-        country = st.multiselect("Código de país",country_list)
+        countries = st.multiselect("Código de país",country_list)
 
 col6,col7 = st.columns(2)
     #Provincia (multiple, unicos y no nulos)
 with col6:
     if col_province:
         state_province_list = df_full[col_province].dropna().unique().tolist()
-        state_province = st.multiselect('Provincia: ',state_province_list)
+        state_provinces = st.multiselect('Provincia: ',state_province_list)
     else:
-        state_province = []
+        state_provinces = []
     #Rango de fechas (con valores en dataset)
 with col7:
     #De String a DateObject
@@ -92,19 +89,19 @@ if st.button("Buscar y filtrar"):
     if recorded_by:
         filters_dict[col_recorded_by] = recorded_by
     
-    records = modifications.search_records(file_route,delimiter,encoding,filters_dict)
+    records = modifications.search_records(df_full,filters_dict)
     df_resu = pd.DataFrame(records)
 
     #filtros
     if not df_resu.empty:
-        if scientific_name:
-            df_resu = df_resu[df_resu[col_scientific_name].isin(scientific_name)]
+        if scientific_names:
+            df_resu = df_resu[df_resu[col_scientific_name].isin(scientific_names)]
             
-        if country:
-            df_resu = df_resu[df_resu[col_country].isin(country)]
+        if countries:
+            df_resu = df_resu[df_resu[col_country].isin(countries)]
             
-        if col_province and state_province:
-            df_resu = df_resu[df_resu[col_province].isin(state_province)]
+        if col_province and state_provinces:
+            df_resu = df_resu[df_resu[col_province].isin(state_provinces)]
 
         if len(modified) == 2:
             first, last = modified
@@ -115,6 +112,15 @@ if st.button("Buscar y filtrar"):
 
     st.markdown(f"### Registros encontrados: `{len(df_resu)}`")
     if not df_resu.empty:
+        #Elimino columnas completamente nulas
+        full_null_columns_list = reading.ret_fully_null_columns(df_resu)
+        df_resu = df_resu.drop(full_null_columns_list, axis=1)
+        #Elimino columnas donde haya un único valor
+        unique_columns_list = df_resu.columns[df_resu.nunique() == 1].tolist()
+        df_resu = df_resu.drop(unique_columns_list, axis=1)
+
         st.dataframe(df_resu)
     else:
-        st.info("No se encontraron registros que coincidan con la combinación de filtros.")
+        st.info("No se encontraron registros")
+
+    
