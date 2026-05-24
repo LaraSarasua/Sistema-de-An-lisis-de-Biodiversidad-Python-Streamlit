@@ -4,44 +4,31 @@ import register
 import os
 
 
-def search_records(route, delim, enc, filters):
+def search_records(df, filters):
     """
-        Searches for records in the dataset that match multiple criteria simultaneously.
+    Searches for records in the DataFrame that match multiple criteria simultaneously.
 
-        Args:
-            route (str): Path to the dataset file.
-            delim (str): Field delimiter used in the CSV dataset (e.g., ',').
-            enc (str): Character encoding of the file (e.g., 'utf-8').
-            filters (dict): A dictionary where keys are column names and values are
-                            the desired search terms (e.g., {"countryCode": "AR"}).
+    Args:
+        df (pd.DataFrame): The original DataFrame to search in.
+        filters (dict): A dictionary where keys are column names and values are 
+                        the desired search terms. e.g., {"countryCode": "AR"}.
 
-        Returns:
-            list: A list of dictionaries, where each dictionary represents a
-                complete original record that matches all the search criteria.
+    Returns:
+        pd.DataFrame: A filtered DataFrame that matches all the search criteria.
     """
-    records_filtered = []
-    filters_normalized = {str(k).lower(): str(v).lower() for k, v in filters.items()} # Creo un dict nuevo para normalizar todo a strings en minúscula.
-    try:
-        with open(route, encoding=enc) as file:
-            reader = csv.DictReader(file, delimiter=delim)
 
-            for record in reader:
-                record_normalized = {k.lower(): v.lower() for k, v in record.items()} # Para comparar, también normalizo el registro que estoy leyendo.
-
-                ok = True
-                for key, value in filters_normalized.items():
-                    #if record_normalized[key] != value:
-                    if value not in record_normalized.get(key,""):
-                        ok = False
-                        break
-
-                if ok:
-                    records_filtered.append(record)
-
-    except Exception as e:
-        print(f"Error al buscar: {e}")
+    #Para no modificar el original
+    df_filtered = df.copy()
+    
+    for key, value in filters.items():
+        if key in df_filtered.columns:
+            df_filtered = df_filtered[df_filtered[key].astype(str).str.contains(str(value), case=False, na=False)]
+            
+    #Para no romper el modulo,que me devuelva lista de diccionarios
+    df_filtered = df_filtered.fillna("")
+    records_list = df_filtered.to_dict(orient="records")
         
-    return records_filtered
+    return records_list
 
 def _validate_updates(updates_dict):
     """

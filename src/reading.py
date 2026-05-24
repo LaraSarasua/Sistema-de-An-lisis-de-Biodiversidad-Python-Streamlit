@@ -1,4 +1,6 @@
 import csv
+import pandas as pd
+import numpy as np
 
 def open_and_print_file(route,delim,enc):
 
@@ -297,36 +299,20 @@ def ret_column_summary_by_type(route, delim, enc, column_name, column_type):
             case _:
                 return -1
                 
-
-def ret_fully_null_columns(route, delim, enc):
+#MODULO MODIFICADO PARA LA PARTE 2
+def ret_fully_null_columns(df):
     """
-    Identifies columns whose values are completely null, excluding "N/A".
-    A column is considered fully null if all its values are empty.
+    Identifies columns whose values are completely null, excluding "N/A" and empty strings.
 
     Args:
-        route (str): Path to the file.
-        delim (str): Delimiter used to separate values in the file.
-        enc (str): Encoding of the file.
+        df (pd.DataFrame): The DataFrame to be analyzed.
 
     Returns:
-        list[str]: List of column names whose values are entirely null across all records.
+        list[str]: A list of column names that are entirely empty across all records.
     """
 
-    with open(route, encoding=enc) as file:
-        reader = csv.reader(file, delimiter=delim)
-        header = next(reader)
+    df_a = df.replace(["","N/A"], np.nan)
 
-        is_null_col = {col: True for col in header}
+    null_columns = df_a.columns[df.isna().all()].tolist()
 
-        for record in reader:
-            for i, value in enumerate(record):
-                if value != "" and value != "N/A":
-                    is_null_col[header[i]] = False
-        
-        result = []
-        for col, is_null in is_null_col.items():
-            if is_null:
-                result.append(col)
-        
-
-    return result
+    return null_columns
