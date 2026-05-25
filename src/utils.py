@@ -2,6 +2,17 @@ import csv
 from pathlib import Path
 from datetime import datetime 
 import streamlit as st  
+import pandas as pd
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+##rutas para generar procesados
+
+route_iadiza=BASE_DIR/"processed_datasets"/"iadiza.csv"
+route_inaturalist=BASE_DIR/"processed_datasets"/"inaturalist.csv"
+route_xeno=BASE_DIR/"processed_datasets"/"xeno.csv"
+
+
 
 def temporal_coverage_summary(route, delim, enc):
     """
@@ -140,41 +151,79 @@ def ret_coordinateuncertaintyinmeters_column(route, delim, enc):
             if column == "coordinateUncertaintyInMeters":
                 return i
 
-def choose_dataset():
-    """
-    Displays a dataset selector and returns the selected dataset information.
 
-    The function allows the user to choose one dataset from a predefined
-    collection and retrieves its corresponding file route, delimiter,
-    and encoding configuration.
+
+
+def get_path_delim(name_dataset, use_raw = False):
+    """
+Returns the path and delimiter associated with the selected
+dataset if the file exists. Support both raw and processed datasets.
+
+Args:
+    name_dataset (str): Dataset selected by the user.
+    use_raw (bool): If True, returns the raw dataset path. 
+                     If False, returns the processed dataset path.
+
+Returns:
+    tuple[Path | None, str | None]:
+        - Path of the processed dataset file.
+        - Dataset delimiter.
+        
+        Returns (None, None) if the file does not exist.
+"""
+    
+    dic_dataset = {
+        "Iadiza": {
+            "path": route_iadiza,
+            "raw_route": BASE_DIR / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
+            "delim": "\t",
+        },
+
+    "Inaturalist": {
+        "path": route_inaturalist,
+        "raw_route": BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "observations.csv",
+        "delim": ",",
+    },
+
+    "Xeno-canto": {
+        "path": route_xeno,
+        "raw_route": BASE_DIR / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt",
+        "delim": ",",
+    }
+}
+
+    route_type = "raw_route" if use_raw else "path"
+
+    if dic_dataset[name_dataset][route_type].exists():
+
+        path = dic_dataset[name_dataset][route_type]
+        delim = dic_dataset[name_dataset]["delim"]
+        return path, delim
+    
+    return None, None
+
+
+@st.cache_data 
+def generate_dataframe(name_dataset, use_raw = False):
+    """
+    Generates a pandas DataFrame from the selected dataset.
+
+    Args:
+        name_dataset (str): Dataset selected by the user.
+        use_raw (bool): Whether to load the raw or processed dataset.
 
     Returns:
-        tuple: A tuple containing:
-            - dataset_name (str): Name of the selected dataset.
-            - file_route (Path): Path to the selected dataset file.
-            - delimiter (str): Delimiter used in the dataset file.
-            - ENCODING (str): Encoding used to read the dataset file.
+        DataFrame | None: Generated DataFrame if the dataset
+        exists, otherwise None.
     """
-    #PRIMERO ELEGIR DENTRO DE QUÉ DATASET BUSCAR
-    BASE_DIR = Path(__file__).resolve().parent.parent
 
-    ENCODING = "utf-8"
-    DATASETS = {
-        "Iadiza" : {
-            "file_route" : BASE_DIR  / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
-            "delimiter" : "\t"
-        },
-        "Inaturalist" : {
-            "file_route" : BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "media.csv",
-            "delimiter" : ","
-        },
-        "Xeno-canto" : {
-            "file_route" : BASE_DIR / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt",
-            "delimiter" : ","
-        }   
-    }
+    route,delim=get_path_delim(name_dataset, use_raw=use_raw)
 
-    dataset_name = st.selectbox("Elige el dataset: ", DATASETS.keys())
-    file_route = DATASETS[dataset_name]["file_route"]
-    delimiter = DATASETS[dataset_name]["delimiter"]
-    return dataset_name,file_route,delimiter,ENCODING
+    if route != None:
+
+        df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
+
+        return df
+
+    return None
+

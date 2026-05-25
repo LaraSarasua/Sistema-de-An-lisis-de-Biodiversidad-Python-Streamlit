@@ -6,19 +6,19 @@ from pathlib import Path
 
 
 ##lista de atributos
-list_iadiza=["gbifID", "license", "modified", "institutionCode", "collectionCode", "basisOfRecord", "occurrenceID", "catalogNumber", "recordedBy", "occurrenceStatus", "continent", "country", "countryCode", "stateProvince", "locality", "scientificName", "kingdom",
+list_iadiza=["license", "modified", "institutionCode", "collectionCode", "basisOfRecord", "occurrenceID", "catalogNumber", "recordedBy", "occurrenceStatus", "continent", "country", "countryCode", "stateProvince", "locality", "scientificName", "kingdom",
 
 "phylum", "class", "order", "family", "genus", "genericName", "specificEpithet", "taxonRank", "taxonomicStatus", "datasetKey", "lastInterpreted", "issue", "hascordinate", "hasgeospatiallssues", "taxonkey", "acceptedTaxonKey", "kingdomKey", "phylumKey",
 
 "classKey", "orderKey", "familyKey", "genusKey", "speciesKey", "species", "acceptedScientificName", "verbatimScientificName", "protocol", "lastParsed", "lastCrawled", "repatriated", "isSequenced", "gbifRegion", "publishedByGbifRegion", "iucnRedListCategory"]
 
-list_inaturalist=["id", "ocurrenceID", "basisOfRecord", "modified", "institutionCode", "collectionCode", "datasetName", "informationWithheld", "catalogNumber", "references", "recordedBy", "identifiedBy", "captive", "eventDate", "eventTime", "verbatimEventDate", "verbatimLocality",
+list_inaturalist=["ocurrenceID", "basisOfRecord", "modified", "institutionCode", "collectionCode", "datasetName", "informationWithheld", "catalogNumber", "references", "recordedBy", "identifiedBy", "captive", "eventDate", "eventTime", "verbatimEventDate", "verbatimLocality",
 
 "decimalLatitude", "decimalLongitude", "coordinateUncertaintyInMeters", "geodeticDatum", "countryCode", "stateProvince", "identificationID", "dateIdentified", "taxonID", "scientificName", "taxonRank", "kingdom", "phylum", "class", "order",
 
 "family", "genus", "license", "rightsHolder", "publishingCountry", "sex", "lifeStage", "reproductiveCondition", "vitality", "dynamicProperties"]
 
-list_xeno=["ocurrenceID", "catalogNumber", "basisOfRecord", "collectionCode", "dynamicProperties", "genus", "specificEpithet", "scientificName", "taxonRank", "kingdom", "family", "higherClassification", "nomenclaturalCode", "vernacularName",
+list_xeno=["catalogNumber", "basisOfRecord", "collectionCode", "dynamicProperties", "genus", "specificEpithet", "scientificName", "taxonRank", "kingdom", "family", "higherClassification", "nomenclaturalCode", "vernacularName",
 
 "longitudeDecimal", "latitudeDecimal", "geodeticDatum", "country", "locality", "verbatimElevation", "recordedBy", "eventDate", "eventTime", "verbatimEventDate", "fieldNotes", "behavior", "sex", "lifestage",
 

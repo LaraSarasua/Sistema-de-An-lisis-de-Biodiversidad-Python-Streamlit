@@ -1,56 +1,34 @@
 import csv
 import validation
 import register
-from pathlib import Path
+import os
 
 
-def search_records(route, delim, enc, filters):
+def search_records(df, filters):
     """
-        Searches for records in the dataset that match multiple criteria simultaneously.
+    Searches for records in the DataFrame that match multiple criteria simultaneously.
 
-        Args:
-            route (str): Path to the dataset file.
-            delim (str): Field delimiter used in the CSV dataset (e.g., ',').
-            enc (str): Character encoding of the file (e.g., 'utf-8').
-            filters (dict): A dictionary where keys are column names and values are
-                            the desired search terms (e.g., {"countryCode": "AR"}).
+    Args:
+        df (pd.DataFrame): The original DataFrame to search in.
+        filters (dict): A dictionary where keys are column names and values are 
+                        the desired search terms. e.g., {"countryCode": "AR"}.
 
-        Returns:
-            list: A list of dictionaries, where each dictionary represents a
-                complete original record that matches all the search criteria.
+    Returns:
+        pd.DataFrame: A filtered DataFrame that matches all the search criteria.
     """
-    records_filtered = []
-    filters_normalized = {str(k).lower(): str(v).lower() for k, v in filters.items()} # Creo un dict nuevo para normalizar todo a strings en minúscula.
-    try:
-        with open(route, encoding=enc) as file:
-            reader = csv.DictReader(file, delimiter=delim)
 
-            for record in reader:
-                record_normalized = {k.lower(): v.lower() for k, v in record.items()} # Para comparar, también normalizo el registro que estoy leyendo.
-
-                ok = True
-                for key, value in filters_normalized.items():
-                    #if record_normalized[key] != value:
-                    if value not in record_normalized.get(key,""):
-                        ok = False
-                        break
-
-                if ok:
-                    records_filtered.append(record)
-
-    except Exception as e:
-        print(f"Error al buscar: {e}")
-        record = {
-            "fecha": register.return_date(),
-            "dataset": route.parent.name,
-            "operacion": "UPDATE",
-            "cantidad": 0,
-            "estado": "ERROR"
-        }
-
-        register.register_operation(record)
-
-    return records_filtered
+    #Para no modificar el original
+    df_filtered = df.copy()
+    
+    for key, value in filters.items():
+        if key in df_filtered.columns:
+            df_filtered = df_filtered[df_filtered[key].astype(str).str.contains(str(value), case=False, na=False)]
+            
+    #Para no romper el modulo,que me devuelva lista de diccionarios
+    df_filtered = df_filtered.fillna("")
+    records_list = df_filtered.to_dict(orient="records")
+        
+    return records_list
 
 def _validate_updates(updates_dict):
     """
@@ -103,7 +81,15 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
         try:
             _validate_updates(updates_dict)
         except ValueError as ve:
-            error_msg = str(ve)
+            record = {
+                "fecha": register.return_date(),
+                "dataset": og_route.parent.name,
+                "operacion": "UPDATE",
+                "cantidad": 0,
+                "estado": "ERROR"
+            }
+            register.register_operation(record)
+            return f"Error de validación: {ve}. No se creó el archivo."
 
         with open(og_route, "r", encoding=enc) as og_file, \
              open(output_route, "w", encoding=enc, newline="") as output_file:
@@ -114,38 +100,28 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
             id_col = reader.fieldnames[0]
             writer.writeheader()
 
-            found = False
+            update_count = 0
             for record in reader:
                 if error_msg is None and record[id_col] == str(id_record):
                     record.update(updates_dict)
-                    found = True
+                    update_count += 1
                 writer.writerow(record)
 
-        if error_msg is not None:  #si se levantó una excepción
+        if update_count > 0: # Si el registro con el ID recibido se actualizó 1 o más veces
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
                 "operacion": "UPDATE",
-                "cantidad": 0,
-                "estado": "ERROR"
-            }
-
-            register.register_operation(record)
-            return f"Error de validación: {error_msg} El archivo fue creado como copia exacta sin modificaciones."
-
-        elif found: #Si el registro se actualizó
-            record = {
-                "fecha": register.return_date(),
-                "dataset": og_route.parent.name,
-                "operacion": "UPDATE",
-                "cantidad": 1,
+                "cantidad": update_count,
                 "estado": ""
             }
 
             register.register_operation(record)
             return f"Registro con ID {id_record} actualizado correctamente."
 
-        else: #Si hubo algún error para encontrar el registro (por usuario)
+        else: # Si hubo algún error para encontrar el ID. Elimino el archivo de salida que se había creado.
+            if os.path.exists(output_route):
+                os.remove(output_route)
             record = {
                 "fecha": register.return_date(),
                 "dataset": og_route.parent.name,
@@ -155,7 +131,7 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
             }
 
             register.register_operation(record)
-            return f"Error. No se encontró el ID {id_record}. El archivo fue creado como copia exacta sin modificaciones."
+            return f"Error. No se encontró el ID {id_record}. No se creó el archivo de salida."
 
     except FileNotFoundError:
         record = {
@@ -171,7 +147,9 @@ def _core_update(og_route, output_route, delim, enc, id_record, updates_dict):
         return "Error: No se encontró el archivo de origen en la ruta especificada."
 
     except Exception as e:
-
+        # Si ocurre un error inesperado a mitad del proceso, elimino el archivo a medio hacer
+        if os.path.exists(output_route):
+            os.remove(output_route)
         record = {
             "fecha": register.return_date(),
             "dataset": og_route.parent.name,
