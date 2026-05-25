@@ -1,10 +1,12 @@
 import streamlit as st
 from pathlib import Path
 import pandas as pd
-
+import datetime
 import sys
 
 module_path = (Path(__file__).resolve().parent.parent.parent / "src")
+
+
 
 if str(module_path) not in sys.path:
     sys.path.append(str(module_path))
@@ -12,14 +14,12 @@ if str(module_path) not in sys.path:
 #st.text(module_path)
 import modifications
 import utils
-import reading
 st.set_page_config(layout="wide")
 st.title("Página de Búsqueda")
 
 
 dataset_name = st.session_state["current_dataset"]
 df_full = utils.generate_dataframe(dataset_name, use_raw=True)
-file_route,delimiter = utils.get_path_delim(dataset_name, use_raw=True)
 columns_list = df_full.columns.to_list()
 
 #EJERCICIO 2.A
@@ -105,22 +105,65 @@ if st.button("Buscar y filtrar"):
 
         if len(modified) == 2:
             first, last = modified
-            #Convierto de vuelta
-            df_resu[col_date] = pd.to_datetime(df_resu[col_date], errors="coerce")
             df_resu = df_resu.dropna(subset=[col_date])
             df_resu = df_resu[(df_resu[col_date].dt.date >= first) & (df_resu[col_date].dt.date <= last)]
 
+    st.session_state["search_resu"] = df_resu
+
+
+if "search_resu" in st.session_state:
+    df_resu = st.session_state["search_resu"]
     st.markdown(f"### Registros encontrados: `{len(df_resu)}`")
     if not df_resu.empty:
-        #Elimino columnas completamente nulas
-        full_null_columns_list = reading.ret_fully_null_columns(df_resu)
-        df_resu = df_resu.drop(full_null_columns_list, axis=1)
-        #Elimino columnas donde haya un único valor
-        unique_columns_list = df_resu.columns[df_resu.nunique() == 1].tolist()
-        df_resu = df_resu.drop(unique_columns_list, axis=1)
+        col_decimal_latitude = "decimalLatitude" if "decimalLatitude" in columns_list else "latitudeDecimal"
+        col_decimal_longitude = "decimalLongitude" if "decimalLongitude" in columns_list else "longitudeDecimal"
+        primary_columns = [columns_list[0], col_scientific_name, col_country,col_date,col_province,col_recorded_by,col_decimal_latitude,col_decimal_longitude, "kingdom", "family", "sex", "references", "license"]
+        #Filtro las columnas (elimino las que no existen en el dataset seleccionado)
+        primary_columns = [column for column in primary_columns if column is not None and column in df_resu.columns]
+        sort_col1,sort_col2 = st.columns(2)
+        with sort_col1:
+            sort = st.selectbox("Ordenar resultados:", primary_columns)
+        with sort_col2:
+            order = st.selectbox("Orden:",["Ascendente", "Descendente"])
+            ascending = True if order == "Ascendente" else False
 
-        st.dataframe(df_resu)
+        df_resu = df_resu.sort_values(by=sort, ascending=ascending)
+
+
+        total_pages = (len(df_resu) + 15) // 15
+        
+        page = st.number_input("Pagina: ",min_value=1, max_value=total_pages,step=1)
+        index_start = (page - 1) * 15
+        index_end = index_start + 15
+        df_page = df_resu[primary_columns].iloc[index_start:index_end]
+
+
+        st.dataframe(df_page, height=(len(df_page) * 35) + 40,hide_index=True)
+
+        st.subheader("Estadisticas de la búsqueda")
+        #Validacion de que la columna exista y variables no nulas
+        unique_species = df_resu[col_scientific_name].nunique() if col_scientific_name in df_resu.columns else 0
+        unique_countries = df_resu[col_country].nunique() if col_country in df_resu.columns else 0
+        unique_provinces = df_resu[col_province].nunique() if col_province and col_province in df_resu.columns else 0
+        unique_observers = df_resu[col_recorded_by].nunique() if col_recorded_by and col_recorded_by in df_resu.columns else 0
+
+        met1,met2,met3,met4 = st.columns(4)
+        with met1:
+            st.metric(label="Cantidad de especies únicas:", value=unique_species)
+        with met2:
+            st.metric(label="Paises representados:", value=unique_countries)
+        with met3:
+            st.metric(label="Provincias representadas:", value=unique_provinces)
+        with met4:
+            st.metric(label="Observadores:", value=unique_observers)
+
+        
+        current_date = datetime.date.today().strftime("%Y-%m-%d")
+        file_name = f"{dataset_name}_{current_date}.csv"
+        csv_file = df_page.to_csv(index = False).encode('UTF-8')
+
+        st.download_button(label="Descargar CSV de la página actual",data=csv_file,file_name=file_name,mime="text/csv",)
     else:
         st.info("No se encontraron registros")
 
-    
+        
