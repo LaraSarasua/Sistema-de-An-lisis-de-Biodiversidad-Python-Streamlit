@@ -20,7 +20,21 @@ else:
     column = None
 
 if column is not None:
-    country_counts = (df[column].dropna().value_counts().reset_index)
+
+    cant_countrys = st.slider(
+        "Elija la cantidad de paises que desea ver: "
+        min_value = 1,
+        max_value = 20,
+        value = 10
+    )
+
+
+    country_counts = (
+        df[column]
+        .dropna()
+        .value_counts()
+        .head(cant_countrys)
+        .reset_index())
 
     country_counts.columns = ["Country", "Records"]
 
