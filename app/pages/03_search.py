@@ -73,12 +73,14 @@ with col6:
     #Rango de fechas (con valores en dataset)
 with col7:
     #De String a DateObject
-    df_full[col_date] = pd.to_datetime(df_full[col_date], errors="coerce")
+    df_full[col_date] = pd.to_datetime(df_full[col_date], errors="coerce", utc=True)
     modified_list = df_full[col_date].dropna().unique()
 
     min_date = modified_list.min().date()
     max_date = modified_list.max().date()
     modified = st.date_input("Rango de fechas:",value=(min_date,max_date), min_value=min_date, max_value = max_date)
+
+    exclude_none_date = st.checkbox("Excluir registros sin fecha")
 
 
 if st.button("Buscar y filtrar"):
@@ -105,8 +107,14 @@ if st.button("Buscar y filtrar"):
 
         if len(modified) == 2:
             first, last = modified
-            df_resu = df_resu.dropna(subset=[col_date])
-            df_resu = df_resu[(df_resu[col_date].dt.date >= first) & (df_resu[col_date].dt.date <= last)]
+            first_ts = pd.to_datetime(first, utc=True)
+            last_ts = pd.to_datetime(last, utc=True)
+
+            if exclude_none_date:
+                df_resu = df_resu[(df_resu[col_date] >= first_ts) & (df_resu[col_date] <= last_ts)]
+            else:
+                df_resu = df_resu[(df_resu[col_date] >= first_ts) & (df_resu[col_date] <= last_ts) | df_resu[col_date].isna()]
+
 
     st.session_state["search_resu"] = df_resu
 
@@ -130,7 +138,7 @@ if "search_resu" in st.session_state:
         df_resu = df_resu.sort_values(by=sort, ascending=ascending)
 
 
-        total_pages = (len(df_resu) + 15) // 15
+        total_pages = (len(df_resu) + 14) // 15
         
         page = st.number_input("Pagina: ",min_value=1, max_value=total_pages,step=1)
         index_start = (page - 1) * 15
@@ -139,6 +147,13 @@ if "search_resu" in st.session_state:
 
 
         st.dataframe(df_page, height=(len(df_page) * 35) + 40,hide_index=True)
+
+        st.write("Seleccioná el ID de un registro para verlo detalladamente: ")
+        id = st.selectbox("ID: ", df_page[columns_list[0]].tolist(), index=None)
+        if id:
+            record_full = df_resu[df_resu[columns_list[0]] == id]
+
+            st.dataframe(record_full, use_container_width=True)
 
         st.subheader("Estadisticas de la búsqueda")
         #Validacion de que la columna exista y variables no nulas
