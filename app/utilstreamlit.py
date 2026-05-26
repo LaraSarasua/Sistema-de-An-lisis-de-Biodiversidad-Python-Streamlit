@@ -1,11 +1,15 @@
 import streamlit as st
 import csv
 from pathlib import Path
+import pandas as pd
+import sys 
+
 
 ruta_base = Path(__file__).parent.parent
+sys.path.append(str(ruta_base/"src"))
 log_path = ruta_base / "logs" / "operations.log"
 
-
+import utils
 header = ["Fecha", "Dataset", "Operación", "Cantidad", "Estado"]
 
 def select_dataset_sidebar():
@@ -47,3 +51,31 @@ Returns:
   with open(path,"r",encoding="utf-8")as file:    
        reader=csv.reader(file,delimiter="|")
        return sum(1 for _ in reader)
+  
+
+@st.cache_data 
+def generate_dataframe(name_dataset, use_raw = False):
+    """
+    Generates a pandas DataFrame from the selected dataset.
+
+    Args:
+        name_dataset (str): Dataset selected by the user.
+        use_raw (bool): Whether to load the raw or processed dataset.
+
+    Returns:
+        DataFrame | None: Generated DataFrame if the dataset
+        exists, otherwise None.
+    """
+
+    route,delim=utils.get_path_delim(name_dataset, use_raw=use_raw)
+
+    ##en caso de no existir el procesado usa el dataset original
+    
+    if route == None:
+          route,delim=utils.get_path_delim(name_dataset, use_raw=True)
+          
+    
+    df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
+        
+    return df    
+     
