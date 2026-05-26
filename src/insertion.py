@@ -1,7 +1,6 @@
 import csv
 import validation
 import register
-import streamlit as st
 from pathlib import Path
 
 
@@ -92,47 +91,57 @@ def generate_empty_record(columns):
 
 ## funcion correspondiente al ejercicio 4c,valida un registro
 def validate_record(record):
-    st.write("Validando el registro...")
-    is_valid = True
+    """
+    Validates a dataset record before insertion.
+
+    The function applies different validation rules depending on the
+    fields present in the record. It validates date fields, country
+    codes, coordinate uncertainty values, and year format.
+
+    If any validation fails, the function returns False.
+
+    Args:
+        record (dict): Dictionary representing the record to validate.
+
+    Returns:
+        bool: True if the record is valid, False otherwise.
+    """
+
+    
+    
 
     for key, value in record.items():
-        value = str(value).strip()
-        st.write(f"Validando campo '{key}' con valor '{value}'...")
+       value = str(value).strip()
+
     
-        if key in required_fields and value == "":
-            st.write(f"El campo '{key}' es obligatorio y no puede estar vacío.")
-            is_valid = False
-            continue
+       if key in required_fields and value == "":
+          return False
 
-        if value == "":
-            continue
+    
+       if value == "":
+          continue
 
-        if key in date_fields:
-            if not validation.date_validation(value):
-                st.write(f"El campo '{key}' debe tener un formato de fecha válido.")
-                is_valid = False
-                continue
+    
+       if key in date_fields:
+          if not validation.date_validation(value):
+              return False
 
-        elif key == "countryCode":
-            if not validation.countrycode_validation(value):
-                st.write(f"El campo '{key}' debe ser un código de país válido (2 letras).")
-                is_valid = False
-                continue
+    
+       if key == "countryCode":
+          if not validation.countrycode_validation(value):
+              return False
 
-        elif key == "coordinateUncertaintyInMeters":
-            if not validation.coordinateuncertaintyinmeters_validation(record):
-                st.write(f"El campo '{key}' debe ser un número entero no negativo.")  
-                is_valid = False
-                continue
+    
+       if key == "coordinateUncertaintyInMeters":
+          if not validation.coordinateUncertaintyInMeters_validation(record):
+              return False
 
-        elif key == "year":
-            if not value.isdigit():
-                st.error(f"El campo '{key}' debe ser un número válido.")
-                is_valid = False
-                continue
+    
+       if key == "year":
+          if not value.isdigit():
+             return False
 
-    return is_valid
-
+    return True
 ## funcion correspondiente al ejercicio 4d,prepara un registro
 
 def get_max_id(reader):
@@ -266,7 +275,7 @@ Returns:
 """
     for key in record:
         if key in list_fields:
-            value = st.text_input(f"Ingrese {key}: ")
+            value = input(f"Ingrese {key}: ")
             record[key] = value
         else:
             record[key] = ""
