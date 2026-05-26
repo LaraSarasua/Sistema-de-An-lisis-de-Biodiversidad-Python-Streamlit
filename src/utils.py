@@ -1,9 +1,8 @@
 import csv
 from pathlib import Path
 from datetime import datetime 
-import streamlit as st  
 import pandas as pd
-
+import streamlit as st
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 ##rutas para generar procesados
@@ -203,33 +202,9 @@ Returns:
     return None, None
 
 
-@st.cache_data 
-def generate_dataframe(name_dataset, use_raw = False):
-    """
-    Generates a pandas DataFrame from the selected dataset.
 
-    Args:
-        name_dataset (str): Dataset selected by the user.
-        use_raw (bool): Whether to load the raw or processed dataset.
-
-    Returns:
-        DataFrame | None: Generated DataFrame if the dataset
-        exists, otherwise None.
-    """
-
-    route,delim=get_path_delim(name_dataset, use_raw=use_raw)
-
-    ##en caso de no existir el procesado usa el dataset original
     
-    if route == None:
-          route,delim=get_path_delim(name_dataset, use_raw=True)
-          
-    
-    df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
-        
-    return df    
-     
+
+
          
-
-    
 
