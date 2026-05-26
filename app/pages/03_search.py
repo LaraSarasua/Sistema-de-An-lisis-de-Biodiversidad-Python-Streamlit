@@ -12,6 +12,7 @@ if str(module_path) not in sys.path:
     sys.path.append(str(module_path))
 
 #st.text(module_path)
+import utilstreamlit
 import modifications
 import utils
 st.set_page_config(layout="wide")
@@ -19,7 +20,7 @@ st.title("Página de Búsqueda")
 
 
 dataset_name = st.session_state["current_dataset"]
-df_full = utils.generate_dataframe(dataset_name, use_raw=True)
+df_full = utilstreamlit.generate_dataframe(dataset_name, use_raw=True)
 columns_list = df_full.columns.to_list()
 
 #EJERCICIO 2.A
