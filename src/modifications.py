@@ -14,7 +14,8 @@ def search_records(df, filters):
                         the desired search terms. e.g., {"countryCode": "AR"}.
 
     Returns:
-        pd.DataFrame: A filtered DataFrame that matches all the search criteria.
+        list: A list of dictionaries, where each dictionary represents a
+                complete original record that matches all the search criteria.
     """
 
     #Para no modificar el original

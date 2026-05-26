@@ -22,17 +22,24 @@ utilstreamlit.select_dataset_sidebar()
 
 st.sidebar.divider()
 
+
+
 route,delim=utils.get_path_delim(st.session_state["current_dataset"])
 date=register.return_date()
 
-st.sidebar.write(f"Dataset seleccionado: {st.session_state["current_dataset"]}")
-
+#si existe el procesado lo evalua sino hace la evaluacion del dataset original
 if route!=None:
- amount=reading.ret_record_count(route,delim,"utf-8")
- st.sidebar.write(f"Cantidad de registros: {amount}")
+   amount=reading.ret_record_count(route,delim,"utf-8")
+   
 else:
-   st.sidebar.write("No hay informacion sobre este Dataset")
-  
+   route,delim=utils.get_path_delim(st.session_state["current_dataset"],use_raw=True)
+   amount=reading.ret_record_count(route,delim,"utf-8")
+   
+
+
+st.sidebar.write(f"Dataset seleccionado: {st.session_state["current_dataset"]}") 
+
+st.sidebar.write(f"Cantidad de registros: {amount}")
 
 st.sidebar.write(f"Fecha y hora: {date}")
 
