@@ -1,8 +1,9 @@
 import csv
 from pathlib import Path
 from datetime import datetime 
+import streamlit as st  
 import pandas as pd
-import streamlit as st
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 ##rutas para generar procesados
@@ -151,6 +152,18 @@ def ret_coordinateuncertaintyinmeters_column(route, delim, enc):
                 return i
 
 
+def get_all_raw_paths():
+    """
+    Retrieves the paths of all raw datasets.
+
+    Returns:
+        dict: A dictionary containing the paths of all raw datasets.
+    """
+    return {
+        "Iadiza": BASE_DIR / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
+        "Inaturalist": BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "observations.csv",
+        "Xeno-canto": BASE_DIR / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt"
+    }
 
 
 def get_path_delim(name_dataset, use_raw = False):
@@ -203,8 +216,35 @@ Returns:
 
 
 
+
+
+@st.cache_data 
+def generate_dataframe(name_dataset, use_raw = False):
+    """
+    Generates a pandas DataFrame from the selected dataset.
+
+    Args:
+        name_dataset (str): Dataset selected by the user.
+        use_raw (bool): Whether to load the raw or processed dataset.
+
+    Returns:
+        DataFrame | None: Generated DataFrame if the dataset
+        exists, otherwise None.
+    """
+
+    route,delim=get_path_delim(name_dataset, use_raw=use_raw)
+
+    ##en caso de no existir el procesado usa el dataset original
     
-
-
+    if route == None:
+          route,delim=get_path_delim(name_dataset, use_raw=True)
+          
+    
+    df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
+        
+    return df    
+     
          
+
+    
 
