@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import datetime 
 import streamlit as st  
 import pandas as pd
+import register
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -152,6 +153,18 @@ def ret_coordinateuncertaintyinmeters_column(route, delim, enc):
                 return i
 
 
+def get_all_raw_paths():
+    """
+    Retrieves the paths of all raw datasets.
+
+    Returns:
+        dict: A dictionary containing the paths of all raw datasets.
+    """
+    return {
+        "Iadiza": BASE_DIR / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
+        "Inaturalist": BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "observations.csv",
+        "Xeno-canto": BASE_DIR / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt"
+    }
 
 
 def get_path_delim(name_dataset, use_raw = False):
@@ -203,6 +216,8 @@ Returns:
     return None, None
 
 
+
+
 @st.cache_data 
 def generate_dataframe(name_dataset, use_raw = False):
     """
@@ -219,11 +234,30 @@ def generate_dataframe(name_dataset, use_raw = False):
 
     route,delim=get_path_delim(name_dataset, use_raw=use_raw)
 
-    if route != None:
+    ##en caso de no existir el procesado usa el dataset original
+    
+    if route == None:
+          route,delim=get_path_delim(name_dataset, use_raw=True)
+          
+    
+    df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
+        
+    return df    
+     
+def clean_name (route):
+    clean = route.stem.capitalize()     
+    if clean == "Xeno":
+        clean = "Xeno-canto"  
+    return clean
 
-        df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
-
-        return df
-
-    return None
+def return_operation (route, operation, state = "", cant = 0):
+    record = {
+                "fecha": register.return_date(),
+                "dataset": clean_name(route),
+                "operacion": operation,
+                "cantidad": cant,
+                "estado": state
+            }
+    return record
+    
 

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 ruta_base = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(ruta_base))
-from src.utils import generate_dataframe
+from utilstreamlit import generate_dataframe
 
 
 st.title("P4 - Visualization")

@@ -21,7 +21,7 @@ Este proyecto consiste en el desarrollo de una aplicación para el análisis y v
 El trabajo se divide en dos etapas:
 
 * **Primera etapa:** análisis, exploración, validación y procesamiento de datasets.
-* **Segunda etapa:** ????
+* **Segunda etapa:** desarrollo de una interfaz interactiva para la visualización y consulta de los datos procesados. En esta etapa se diseñará la aplicación utilizando Streamlit, integrando los datasets previamente procesados y creando diferentes secciones para explorar, filtrar, operaciones de inserción, actualización y eliminacion y mostrar información relevante sobre los datos de biodiversidad del sistema.
 
 El objetivo es aplicar conceptos de programación en Python, manipulación de datos y desarrollo de interfaces gráficas.
 
@@ -50,19 +50,29 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 ├── raw_datasets/            # Datasets originales (NO incluidos en el repo)
 ├── processed_datasets/      # Datasets procesados (NO incluidos en el repo)
 ├── src/                     # Código fuente en Python
+│   ├── __init__.py
+│   ├── deletion.py
+│   ├── insertion.py
+│   ├── modifications.py
 │   ├── reading.py
-│   ├── validaciones.py
-|   ├── eliminaciones.py
-│   ├── modificaciones.py
-│   └── utils.py
+│   ├── register.py
+│   ├── utils.py
+│   └── validation.py
 ├── notebooks/               # Jupyter Notebooks para pruebas
 ├── logs/                    # Archivos de log
 │   └── operations.log
 ├── app/                     # Aplicación Streamlit
 │   ├── app.py
 │   └── pages/
+│       ├── 01_main.py
+│       ├── 02_system_operations.py
+│       ├── 03_search.py
+│       ├── 04_visualization.py
+│       └── 05_records_management.py
 ├── requirements.txt
-└── README.md
+├── README.md
+├── LICENSE.md
+└── .gitignore
 ```
 
 ---
@@ -115,7 +125,7 @@ pip install -r requirements.txt
 
 ## ▶️ Ejecución
 
-### 📓 Notebooks (Ejercicios 2 a 7)
+### 📓 Notebooks (Primera parte, ejercicios 2 a 7)
 
 Ejecutar Jupyter Notebook:
 
@@ -127,7 +137,7 @@ Luego abrir los archivos dentro de la carpeta `notebooks/`.
 
 ---
 
-### 🌐 Aplicación Streamlit (Ejercicio 8)
+### 🌐 Aplicación Streamlit (Primera parte, ejercicio 8 y totalidad de la Segunda parte)
 
 Desde la carpeta raíz del proyecto ejecutar:
 
@@ -140,6 +150,8 @@ Esto abrirá la aplicación en el navegador.
 ---
 
 ## 🧪 Funcionalidades Implementadas
+
+## Primera parte
 
 ### ✔️ Ejercicio 1
 
@@ -182,6 +194,52 @@ Esto abrirá la aplicación en el navegador.
   * Página de inicio
   * Estado del sistema (logs)
 
+## Segunda parte
+
+### Ejercicio 1 
+
+* Carga y selección de datasets
+
+### Ejercicio 2 
+
+* Página de búsqueda
+  * Implementación de búsqueda por texto libre.
+  * Filtros combinables:
+  * Tabla interactiva con varias características.
+  * Resumen estadístico.
+
+###  Ejercicio 3 
+
+* Página de visualización
+  * Gráficos estadísticos 
+  * Visualizaciones implementadas
+  * Tabla comparativa entre datasets
+
+### Ejercicio 4 
+
+* Gestión de registros
+  * Formularios para:
+    * Inserción de registros
+    * Modificación de registros
+    * Eliminación de registros
+* Validaciones
+* Filtros avanzados sobre logs
+
+### Ejercicio 5 
+
+* Exploración de datasets
+  * Visualización general de datasets disponibles.
+  * Comparación global entre datasets.
+  * Visualización de documentación Markdown desde documentation/.
+
+### Ejercicio 6 
+
+* Página de ficha de datos
+  * Mapa interactivo utilizando folium.
+  * Visualización geográfica de ocurrencia.
+  * Ficha descriptiva de observaciones seleccionadas.
+  * Visualización multimedia.
+
 ---
 
 ## 📝 Consideraciones
@@ -189,6 +247,9 @@ Esto abrirá la aplicación en el navegador.
 * No se incluyen datasets en el repositorio según lo indicado por la cátedra.
 * Se utilizan únicamente librerías estándar de Python (`csv`, `json`) en la primera etapa.
 * El código está organizado de forma modular para facilitar su mantenimiento.
+* La segunda etapa reutiliza las funciones desarrolladas previamente para validación, inserción, actualización y eliminación de registros.
+* Los datasets utilizados en la aplicación corresponden a los archivos generados en processed_datasets durante la primera etapa.
+* Se utiliza st.session_state para mantener información compartida entre páginas y conservar el estado de la aplicación durante la sesión.
 
 ---
 

@@ -316,3 +316,27 @@ def ret_fully_null_columns(df):
     null_columns = df_a.columns[df.isna().all()].tolist()
 
     return null_columns
+
+#MODULO PARA PARTE 2
+def get_single_value_columns(df: pd.DataFrame) -> list:
+    """
+    Identifies and returns a list of columns in a DataFrame that contain 
+    exactly one unique value across all rows.
+
+    This function is useful for data cleaning, as columns with a single 
+    constant value usually do not provide meaningful variance for analysis 
+    or filtering.
+
+    Args:
+        df (pd.DataFrame): The pandas DataFrame to be analyzed.
+
+    Returns:
+        list: A list of column names (strings) that have exactly one unique value.
+    """
+    
+    unique_counts = df.nunique()
+    #st.text(unique_counts)
+    
+    single_value_cols = unique_counts[unique_counts == 1].index.tolist()
+    
+    return single_value_cols
