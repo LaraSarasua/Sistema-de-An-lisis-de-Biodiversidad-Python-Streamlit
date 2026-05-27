@@ -150,7 +150,10 @@ def date_validation(date):
 
     try:
         datetime.strptime(date, "%Y-%m-%d")
-        return True
+        if date <= datetime.now().strftime("%Y-%m-%d"):
+            return True
+        else:
+            return False
     except (ValueError, TypeError):
         return False
 
@@ -228,7 +231,6 @@ def coordinateuncertaintyinmeters_validation(record):
     try:
         rawcoor = record["coordinateUncertaintyInMeters"]
     except (KeyError, TypeError):
-        print("The 'coordinateUncertaintyInMeters' field is missing or not accessible in the record.")
         return False
 
     try:
