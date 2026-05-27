@@ -21,7 +21,7 @@ if df is not None:
 
     possible_columns = [
         "country",
-        "countrycode",
+        "countryCode",
         "stateProvince",
         "locality"
     ]
@@ -29,35 +29,42 @@ if df is not None:
     for col in possible_columns:
         if col in df.columns:
             available_columns.append(col)
-    
-    column = st.selectbox(
-        "Seleccione un grupo de columnas: ",
-        available_columns
-    )
 
-    cant_countrys = st.slider(
-        "Cantidad de paises a mostrar: ",
-        min_value=1,
-        max_value=20,
-        value=10
-    )
+    if len(available_columns) == 0:
+        st.warning("No se encontraron columnas validas.")
+    else:
+        column = st.selectbox(
+            "Seleccione un grupo de columnas: ",
+            available_columns
+        )
 
-    grouped = (
-        df[column]
-        .value_counts()
-        .head(cant_countrys)
-        .reset_index()
-    )
+        cant_countrys = st.slider(
+            "Cantidad de paises a mostrar: ",
+            min_value=1,
+            max_value=20,
+            value=10
+        )
 
-    grouped.columns = [column, "count"]
+        grouped = (
+            df[column]
+            .value_counts()
+            .head(cant_countrys)
+            .reset_index()
+        )
 
-    fig = px.bar(
-        grouped,
-        x=column,
-        y="count",
-        title=f"Top {cant_countrys} values in {column}",
-    )
+        grouped.columns = [column, "count"]
 
-    st.plotly_chart(fig, use_container_width=True)
+        fig = px.bar(
+            grouped,
+            x=column,
+            y="count",
+            title=f"Top {cant_countrys} values in {column}",
+            labels={
+                column: column,
+                "count": "Numero de registos"
+            }
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 else:
     st.warning("El dataset seleccionado no se encuentra.")
