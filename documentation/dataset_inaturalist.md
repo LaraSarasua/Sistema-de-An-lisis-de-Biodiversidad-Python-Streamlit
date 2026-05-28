@@ -5,7 +5,7 @@
 - iNaturalist
 
 ### Cantidad de registros 
-- (1970660*2)(media y dna_derived_data) + 1229610 = 5170930
+- 1229610
 
 ### Cobertura geográfica 
 - Bounding Box: oeste 0.0 este -1.6763806343078613e-07 norte 89.99999995809048 sur -84.41305601969361
@@ -26,3 +26,13 @@
 - New observations are constantly being added to iNaturalist.
 
 ### Para cada archivo del dataset explicar su propósito.
+- dna_derived_data.csv 
+    Archivo de registros con informacion visual y auditiva de los animales
+- eml.xml
+    Metadata del dataset
+- media.csv
+    Archivo de registros con informacion similar a los de dna_derived_data.csv
+- meta.xtm
+    Describe la estructura del dataset
+- observations.csv
+    Archivo principal de datos
