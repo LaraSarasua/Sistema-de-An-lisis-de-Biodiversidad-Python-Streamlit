@@ -134,23 +134,23 @@ def _core_update(route, delim, enc, id_record, updates_dict):
                     update_count += 1
                 writer.writerow(record)
 
-        # Una vez que me aseguré de que los cambios SI se hicieron, reemplazo el archivo
-        if temp_route.exists():
-            os.replace(temp_route, route)
+        if update_count > 0: 
+            # Una vez que me aseguré de que los cambios SI se hicieron, reemplazo el archivo
+            if temp_route.exists():
+                os.replace(temp_route, route)
 
-        
-        if update_count > 0: # Si el registro con el ID recibido se actualizó 1 o más veces
             record = utils.return_operation(route, "UPDATE", cant = update_count)
             register.register_operation(record)
             return f"Registro con ID {id_record} actualizado correctamente."
 
         else: # Si hubo algún error para encontrar el ID. 
+            if temp_route.exists(): os.remove(temp_route) # Borro el archivo temporal
             record = utils.return_operation(route, "UPDATE", "ERROR")
-
             register.register_operation(record)
             return f"Error. No se encontró el ID {id_record}. No se modificó el archivo."
 
     except FileNotFoundError:
+        if temp_route.exists(): os.remove(temp_route) 
         record = utils.return_operation(route, "UPDATE", "ERROR")
         register.register_operation(record)
 
