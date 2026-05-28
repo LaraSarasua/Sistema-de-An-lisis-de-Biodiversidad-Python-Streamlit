@@ -3,19 +3,24 @@ import pandas as pd
 import plotly.express as px
 import sys
 from pathlib import Path
+
 ruta_base = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(ruta_base))
 from utilstreamlit import generate_dataframe
 
+st.title("Visualización")
 
-st.title("P4 - Visualization")
-
-dataset_name = st.session_state["current_dataset"] 
-
+dataset_name = st.session_state.get("current_dataset", "Iadiza") 
 df = generate_dataframe(dataset_name)
 
-st.subheader("3.A - Distribution of Records by Country")
+st.subheader("Distribución de registros por localidad")
 
+translations = {
+    "country": "País",
+    "countryCode": "Código de País",
+    "stateProvince": "Provincia / Estado",
+    "locality": "Localidad"
+}
 if df is not None:
     available_columns = []
 
@@ -31,40 +36,48 @@ if df is not None:
             available_columns.append(col)
 
     if len(available_columns) == 0:
-        st.warning("No se encontraron columnas validas.")
+        st.warning("No se encontraron columnas geográficas válidas.")
     else:
         column = st.selectbox(
             "Seleccione un grupo de columnas: ",
-            available_columns
+            available_columns,
+            format_func=lambda col: translations.get(col, col)
         )
 
-        cant_countrys = st.slider(
-            "Cantidad de paises a mostrar: ",
-            min_value=1,
-            max_value=20,
-            value=10
-        )
+        max_items = df[column].nunique(dropna=True)
+        if max_items == 0:
+            st.info(f"La columna '{column}' está vacía en este dataset.")
+            nombre = translations.get(column, column)
+            st.info(f"La columna '{nombre}' está vacía en este dataset.")
+        else:
+            valor_por_defecto = min(10, max_items)
+            nombre = translations.get(column, column)
 
-        grouped = (
-            df[column]
-            .value_counts()
-            .head(cant_countrys)
-            .reset_index()
-        )
+            cant_items = st.slider(
+                f"Cantidad a mostrar: ", 
+                min_value=0,
+                max_value=max_items, 
+                value=valor_por_defecto
+            )
 
-        grouped.columns = [column, "count"]
+            grouped = (
+                df[column]
+                .value_counts()
+                .head(cant_items)
+                .reset_index(name="count") 
+            )
 
-        fig = px.bar(
-            grouped,
-            x=column,
-            y="count",
-            title=f"Top {cant_countrys} values in {column}",
-            labels={
-                column: column,
-                "count": "Numero de registos"
-            }
-        )
+            fig = px.bar(
+                grouped,
+                x=column,
+                y="count",
+                title=f"Top {cant_items} valores en {nombre}",
+                labels={
+                    column: nombre,
+                    "count": "Número de registros" 
+                }
+            )
 
-        st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 else:
     st.warning("El dataset seleccionado no se encuentra.")
