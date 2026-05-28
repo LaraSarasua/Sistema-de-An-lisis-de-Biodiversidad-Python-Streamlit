@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import datetime 
 import streamlit as st  
 import pandas as pd
+import register
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -217,7 +218,6 @@ Returns:
 
 
 
-
 @st.cache_data 
 def generate_dataframe(name_dataset, use_raw = False):
     """
@@ -244,7 +244,20 @@ def generate_dataframe(name_dataset, use_raw = False):
         
     return df    
      
-         
+def clean_name (route):
+    clean = route.stem.capitalize()     
+    if clean == "Xeno":
+        clean = "Xeno-canto"  
+    return clean
 
+def return_operation (route, operation, state = "", cant = 0):
+    record = {
+                "fecha": register.return_date(),
+                "dataset": clean_name(route),
+                "operacion": operation,
+                "cantidad": cant,
+                "estado": state
+            }
+    return record
     
 

@@ -2,6 +2,7 @@ import streamlit as st
 from pathlib import Path
 import pandas as pd
 import utils
+import validation
 
 st.title("Exploración")
 
@@ -56,7 +57,7 @@ def detailed_info(df):
 
     with col1:
         st.subheader("Cantidad de registros")
-        st.text(len(df))
+        st.subheader(len(df))
 
     with col2:
         st.subheader("Columnas del dataset")
@@ -76,5 +77,50 @@ elif opcion == "Inaturalist":
 elif opcion == "Xeno-canto":
     st.subheader("Información detallada del dataset Xeno-canto:")
     detailed_info(df_xeno)
+
+st.divider()
+##tabla comparativa correspondiente al punto c
+st.subheader("Tabla comparativa de los datasets")
+
+def comparative_info(df):
+    try:
+        prcv = (df["decimalLatitude"].notnull() & df["decimalLongitude"].notnull())
+    except KeyError:
+        prcv = (df["latitudeDecimal"].notnull() & df["longitudeDecimal"].notnull())
+
+    prcv = round(((prcv.sum() * 100) / len(df)), 2)
+
+    prfv = (df["eventDate"].notnull() & df["eventDate"].apply(lambda x: validation.date_validation(x)))
+    prfv = (prfv.sum() * 100) / len(df)
+
+    pccp = len(df.isnull()) / (len(df) * len(df.columns)) * 100
+
+    return prcv, prfv, pccp
+
+prcv_iadiza, prfv_iadiza, pccp_iadiza = comparative_info(df_iadiza)
+prcv_inaturalist, prfv_inaturalist, pccp_inaturalist = comparative_info(df_inatualist)
+prcv_xeno, prfv_xeno, pccp_xeno = comparative_info(df_xeno)
+
+
+st.table({
+    "Iadiza": {
+        "Cantidad de registros": len(df_iadiza),
+        "Porcentaje de registros con coordenadas validas": f"{prcv_iadiza}%",
+        "Porcentaje de registros con fechas validas": f"{prfv_iadiza}%",
+        "Porcentaje de campos completados en promedio": round(pccp_iadiza, 2)
+    },
+    "Inaturalist": {
+        "Cantidad de registros": len(df_inatualist),
+        "Porcentaje de registros con coordenadas validas": f"{prcv_inaturalist}%",
+        "Porcentaje de registros con fechas validas": f"{prfv_inaturalist}%",
+        "Porcentaje de campos completados en promedio": round(pccp_inaturalist, 2)
+    },
+    "Xeno-canto": {
+        "Cantidad de registros": len(df_xeno),
+        "Porcentaje de registros con coordenadas validas": f"{prcv_xeno.round(2)}%",
+        "Porcentaje de registros con fechas validas": f"{prfv_xeno.round(2)}%",
+        "Porcentaje de campos completados en promedio": round(pccp_xeno, 2)
+    }
+})
 
 
