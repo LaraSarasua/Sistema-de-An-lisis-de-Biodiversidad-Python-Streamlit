@@ -112,7 +112,7 @@ st.table({
     "Inaturalist": {
         "Cantidad de registros": len(df_inatualist),
         "Porcentaje de registros con coordenadas validas": f"{prcv_inaturalist}%",
-        "Porcentaje de registros con fechas validas": f"{prfv_inaturalist}%",
+        "Porcentaje de registros con fechas validas": f"{round(prfv_inaturalist, 2)}%",
         "Porcentaje de campos completados en promedio": round(pccp_inaturalist, 2)
     },
     "Xeno-canto": {
