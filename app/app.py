@@ -16,8 +16,18 @@ p3 = st.Page("pages/03_search.py", title="Búsqueda")
 p4 = st.Page("pages/04_visualization.py", title="Visualización")
 p5 = st.Page("pages/05_management.py", title="Gestión de registros")
 p6 = st.Page("pages/06_exploration.py", title="Exploración")
+p7 = st.Page("pages/07_data_sheet.py", title="Ficha de datos")
+pg = st.navigation([p1, p2, p3, p4, p5, p6, p7], position="hidden")
 
-pg = st.navigation([p1, p2, p3, p4, p5, p6])
+st.sidebar.title("Navegación")
+st.sidebar.page_link(p1)
+st.sidebar.page_link(p2)
+st.sidebar.page_link(p3)
+st.sidebar.page_link(p4)
+st.sidebar.page_link(p5)
+st.sidebar.page_link(p6)
+
+st.sidebar.divider()
 
 utilstreamlit.select_dataset_sidebar()
 

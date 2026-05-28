@@ -1,6 +1,7 @@
 import csv
 import validation
 import register
+import utils
 from pathlib import Path
 
 
@@ -305,7 +306,7 @@ Args:
 Returns:
     None
 """
-
+    log_path = original_path.parent
     original_path = Path(original_path)
     output_path = Path(output_path)
 
@@ -368,16 +369,12 @@ Returns:
 
         if not valid_operation:
             print("No se generó el archivo porque hubo registros inválidos.")
-            record = {
-                "fecha": register.return_date(),
-                "dataset": original_path.parent.name,
-                "operacion": "INSERT",
-                "cantidad": 0,
-                "estado": "ERROR"
-            }
-
+            record = utils.return_operation(log_path, "INSERT", "ERROR")
             register.register_operation(record)
         else:
+            if amount != 0:   
+                record = utils.return_operation(log_path, "INSERT", cant = amount)
+                register.register_operation(record)
             with open(output_path, "w", encoding=encoding, newline="") as file:
                 writer = csv.writer(file, delimiter=delimiter)
 
@@ -388,13 +385,6 @@ Returns:
                     writer.writerow(row)
 
     except Exception:
-        record = {
-            "fecha": register.return_date(),
-            "dataset": original_path.parent.name,
-            "operacion": "INSERT",
-            "cantidad": 0,
-            "estado": "ERROR"
-        }
-
+        record = utils.return_operation(log_path, "INSERT", "ERROR")
         register.register_operation(record)
 

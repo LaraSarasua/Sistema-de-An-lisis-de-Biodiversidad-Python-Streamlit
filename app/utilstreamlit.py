@@ -79,3 +79,23 @@ def generate_dataframe(name_dataset, use_raw = False):
         
     return df    
      
+def clean_and_count_countries(df):
+    """
+    Takes a DataFrame, removes phantom or unknown countries,
+    and returns the clean DataFrame along with the number of valid countries.
+    """
+    df_clean = df.copy()
+    garbage_values = ["Unknown", "ZZ", "", " "] 
+
+    columns_to_clean = ["country", "countryCode"]
+    for col in columns_to_clean:
+        if col in df_clean.columns:
+            df_clean = df_clean[~df_clean[col].isin(garbage_values)]
+            
+    country_count = 0
+    if "countryCode" in df_clean.columns:
+        country_count = df_clean["countryCode"].nunique(dropna=True)
+    elif "country" in df_clean.columns:
+        country_count = df_clean["country"].nunique(dropna=True)
+        
+    return df_clean, country_count

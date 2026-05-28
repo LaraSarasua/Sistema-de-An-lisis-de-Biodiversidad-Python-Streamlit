@@ -243,12 +243,16 @@ def generate_dataframe(name_dataset, use_raw = False):
     df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
         
     return df    
-     
-def clean_name (route):
-    clean = route.stem.capitalize()     
-    if clean == "Xeno":
-        clean = "Xeno-canto"  
-    return clean
+
+def clean_name(route):
+    clean = str(route).lower()
+    
+    if "iadiza" in clean:
+        return "Iadiza"
+    elif "naturalist" in clean: # Ojo acá, ¿el archivo se llama inaturalist o inatura?
+        return "iNaturalist"        
+    else:
+        return "Xeno-canto"
 
 def return_operation (route, operation, state = "", cant = 0):
     record = {

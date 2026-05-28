@@ -2,69 +2,83 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import sys
+import utilstreamlit
 from pathlib import Path
-ruta_base = Path(__file__).resolve().parent.parent.parent
-sys.path.append(str(ruta_base))
+
+base_path = Path(__file__).resolve().parent.parent.parent
+sys.path.append(str(base_path))
 from utilstreamlit import generate_dataframe
 
+st.title("Visualización")
 
-st.title("P4 - Visualization")
-
-dataset_name = st.session_state["current_dataset"] 
-
+dataset_name = st.session_state.get("current_dataset", "Iadiza") 
 df = generate_dataframe(dataset_name)
 
-st.subheader("3.A - Distribution of Records by Country")
+st.subheader("Distribución de registros por localidad")
+
+translations = {
+    "country": "País",
+    "countryCode": "Código de País",
+    "stateProvince": "Provincia / Estado",
+    "locality": "Localidad"
+}
 
 if df is not None:
+    df_clean, valid_countries_count = utilstreamlit.clean_and_count_countries(df)
+            
+    possible_columns = []
+    if valid_countries_count > 1:
+        possible_columns = ["country", "countryCode", "stateProvince", "locality"]
+    else:
+        possible_columns = ["stateProvince", "locality"]
+      
     available_columns = []
-
-    possible_columns = [
-        "country",
-        "countryCode",
-        "stateProvince",
-        "locality"
-    ]
-
     for col in possible_columns:
-        if col in df.columns:
+        if col in df_clean.columns:
             available_columns.append(col)
 
     if len(available_columns) == 0:
-        st.warning("No se encontraron columnas validas.")
+        st.warning("No se encontraron columnas geográficas válidas.")
     else:
-        column = st.selectbox(
+        selected_column = st.selectbox(
             "Seleccione un grupo de columnas: ",
-            available_columns
+            available_columns,
+            format_func=lambda col: translations.get(col, col)
         )
 
-        cant_countrys = st.slider(
-            "Cantidad de paises a mostrar: ",
-            min_value=1,
-            max_value=20,
-            value=10
-        )
+        max_items = df_clean[selected_column].nunique(dropna=True)
+        
+        if max_items == 0:
+            translated_name = translations.get(selected_column, selected_column)
+        else:
+            default_value = min(10, max_items)
+            translated_name = translations.get(selected_column, selected_column)
 
-        grouped = (
-            df[column]
-            .value_counts()
-            .head(cant_countrys)
-            .reset_index()
-        )
+            items_amount = st.slider(
+                "Cantidad a mostrar: ", 
+                min_value=1,
+                max_value=max_items, 
+                value=default_value
+            )
 
-        grouped.columns = [column, "count"]
+            grouped = (
+                df_clean[selected_column]
+                .value_counts()
+                .head(items_amount)
+                .reset_index(name="count") 
+            )
 
-        fig = px.bar(
-            grouped,
-            x=column,
-            y="count",
-            title=f"Top {cant_countrys} values in {column}",
-            labels={
-                column: column,
-                "count": "Numero de registos"
-            }
-        )
+            fig = px.bar(
+                grouped,
+                x=selected_column,
+                y="count",
+                title=f"Top {items_amount} valores en {translated_name}",
+                labels={
+                    selected_column: translated_name,
+                    "count": "Número de registros" 
+                }
+            )
 
-        st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 else:
     st.warning("El dataset seleccionado no se encuentra.")

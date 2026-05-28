@@ -156,6 +156,11 @@ if "search_resu" in st.session_state:
 
             st.dataframe(record_full, use_container_width=True)
 
+        st.divider()
+        if st.button("Ver ficha de registros seleccionados"):
+            st.session_state["filtered_df"] = df_resu
+            st.switch_page("pages/07_data_sheet.py")
+
         st.subheader("Estadisticas de la búsqueda")
         #Validacion de que la columna exista y variables no nulas
         unique_species = df_resu[col_scientific_name].nunique() if col_scientific_name in df_resu.columns else 0
