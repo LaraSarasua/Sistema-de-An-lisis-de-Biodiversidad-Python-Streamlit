@@ -2,6 +2,7 @@ import csv
 import register
 from pathlib import Path
 from utils import generate_output_name
+from utils import return_operation
 from validation import *
 
 #FUNCION 6a
@@ -56,13 +57,7 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
                     writer.writerow(record)
 
         ##modificacion de funciones 7e 
-        record = {
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": deleted,
-            "estado": ""
-        }
+        record = return_operation(input_path, "DELETE", cant = deleted)
         register.register_operation(record)
 
         if deleted == 0:
@@ -73,15 +68,7 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
         return deleted
 
     except Exception:
-        
-        record = {
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": 0,
-            "estado": "ERROR"
-        }
-
+        record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
 #FUNCION 6b
@@ -148,13 +135,7 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
                     writer.writerow(record)
 
         ##modificacion de funciones 7e 
-        record = {
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": deleted,
-            "estado": ""
-        }
+        record = return_operation(input_path, "DELETE", cant = deleted)
         register.register_operation(record)               
 
         if deleted == 0:
@@ -165,13 +146,7 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
         return deleted
 
     except Exception:
-        record = {
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": 0,
-            "estado": "ERROR"
-        }
+        record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
 #FUNCION 6C
@@ -278,26 +253,13 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
         print(f"Total de registros eliminados que cumplieron la condicion: {deleted} ")
 
         ##modificacion de funciones 7e 
-        record = {
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": deleted,
-            "estado": ""
-        }
+        record = return_operation(input_path, "DELETE", cant = deleted)
         register.register_operation(record)
         
         return deleted
 
     except Exception:
-        record = {
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": 0,
-            "estado": "ERROR"
-        }
-
+        record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
 #FUNCION 6E Y F
@@ -433,25 +395,13 @@ def sanitize_dataset(input_path, delimiter, encoding):
             print(f" - {key}: {value}")
 
         ##modificacion de funciones 7e 
-        record = {
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": deleted,
-            "estado": ""
-        }
+        record = return_operation(input_path, "DELETE", cant = deleted)
         register.register_operation(record)    
 
         return report
 
     except Exception:
-        record={   
-            "fecha": register.return_date(),
-            "dataset": input_path.parent.name,
-            "operacion": "DELETE",
-            "cantidad": 0,
-            "estado": "ERROR"
-        }
+        record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
 
