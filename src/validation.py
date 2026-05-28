@@ -147,7 +147,6 @@ def date_validation(date):
         bool: True if the date is valid and in the correct format, False otherwise.
 
     """
-
     try:
         datetime.strptime(date, "%Y-%m-%d")
         if date <= datetime.now().strftime("%Y-%m-%d"):
