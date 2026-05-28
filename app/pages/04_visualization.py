@@ -2,10 +2,11 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import sys
+import utilstreamlit
 from pathlib import Path
 
-ruta_base = Path(__file__).resolve().parent.parent.parent
-sys.path.append(str(ruta_base))
+base_path = Path(__file__).resolve().parent.parent.parent
+sys.path.append(str(base_path))
 from utilstreamlit import generate_dataframe
 
 st.title("Visualización")
@@ -21,59 +22,59 @@ translations = {
     "stateProvince": "Provincia / Estado",
     "locality": "Localidad"
 }
+
 if df is not None:
+    df_clean, valid_countries_count = utilstreamlit.clean_and_count_countries(df)
+            
+    possible_columns = []
+    if valid_countries_count > 1:
+        possible_columns = ["country", "countryCode", "stateProvince", "locality"]
+    else:
+        possible_columns = ["stateProvince", "locality"]
+      
     available_columns = []
-
-    possible_columns = [
-        "country",
-        "countryCode",
-        "stateProvince",
-        "locality"
-    ]
-
     for col in possible_columns:
-        if col in df.columns:
+        if col in df_clean.columns:
             available_columns.append(col)
 
     if len(available_columns) == 0:
         st.warning("No se encontraron columnas geográficas válidas.")
     else:
-        column = st.selectbox(
+        selected_column = st.selectbox(
             "Seleccione un grupo de columnas: ",
             available_columns,
             format_func=lambda col: translations.get(col, col)
         )
 
-        max_items = df[column].nunique(dropna=True)
+        max_items = df_clean[selected_column].nunique(dropna=True)
+        
         if max_items == 0:
-            st.info(f"La columna '{column}' está vacía en este dataset.")
-            nombre = translations.get(column, column)
-            st.info(f"La columna '{nombre}' está vacía en este dataset.")
+            translated_name = translations.get(selected_column, selected_column)
         else:
-            valor_por_defecto = min(10, max_items)
-            nombre = translations.get(column, column)
+            default_value = min(10, max_items)
+            translated_name = translations.get(selected_column, selected_column)
 
-            cant_items = st.slider(
-                f"Cantidad a mostrar: ", 
-                min_value=0,
+            items_amount = st.slider(
+                "Cantidad a mostrar: ", 
+                min_value=1,
                 max_value=max_items, 
-                value=valor_por_defecto
+                value=default_value
             )
 
             grouped = (
-                df[column]
+                df_clean[selected_column]
                 .value_counts()
-                .head(cant_items)
+                .head(items_amount)
                 .reset_index(name="count") 
             )
 
             fig = px.bar(
                 grouped,
-                x=column,
+                x=selected_column,
                 y="count",
-                title=f"Top {cant_items} valores en {nombre}",
+                title=f"Top {items_amount} valores en {translated_name}",
                 labels={
-                    column: nombre,
+                    selected_column: translated_name,
                     "count": "Número de registros" 
                 }
             )
