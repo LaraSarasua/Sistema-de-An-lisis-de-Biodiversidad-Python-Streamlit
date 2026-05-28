@@ -1,26 +1,26 @@
 import streamlit as st
 from pathlib import Path
-import pandas as pd
 import utils
 import validation
+
+st.set_page_config(layout="wide")
 
 st.title("Exploración")
 
 raw_paths = utils.get_all_raw_paths()
 
-st.set_page_config(layout="wide")
 
 st.header("informacion general de los datasets")
 
 
 df_iadiza = utils.generate_dataframe("Iadiza", use_raw=True)
-df_inatualist = utils.generate_dataframe("Inaturalist", use_raw=True)
+df_inaturalist = utils.generate_dataframe("Inaturalist", use_raw=True)
 df_xeno = utils.generate_dataframe("Xeno-canto", use_raw=True)
 
 ## tabla correspondiente al punto A
 
 #función que devuelve la cantidad de memoria por dataframe en mb
-def mb (df):
+def memory_usage_in_mb (df):
     return f"{df.memory_usage(deep=True).sum() / (1024 ** 2):.2f} MB"
 
 
@@ -28,17 +28,17 @@ def mb (df):
 st.table({
     "Iadiza": {
         "Nombre del archivo": raw_paths["Iadiza"].name,
-        "Memoria utilizada": mb(df_iadiza),
+        "Memoria utilizada": memory_usage_in_mb(df_iadiza),
         "Última actualización": df_iadiza["lastInterpreted"].max().split("T")[0],
     },
     "Inaturalist": {
         "Nombre del archivo": raw_paths["Inaturalist"].name,
-        "Memoria utilizada": mb(df_inatualist),
-        "Última actualización": df_inatualist["modified"].max().split("T")[0],
+        "Memoria utilizada": memory_usage_in_mb(df_inaturalist),
+        "Última actualización": df_inaturalist["modified"].max().split("T")[0],
     },
     "Xeno-canto": {
         "Nombre del archivo": raw_paths["Xeno-canto"].name,
-        "Memoria utilizada": mb(df_xeno),
+        "Memoria utilizada": memory_usage_in_mb(df_xeno),
         "Última actualización": df_xeno["eventDate"].max(),
     }
     }
@@ -72,7 +72,7 @@ if opcion == "Iadiza":
     detailed_info(df_iadiza)
 elif opcion == "Inaturalist":
     st.subheader("Información detallada del dataset Inaturalist:")
-    detailed_info(df_inatualist)
+    detailed_info(df_inaturalist)
 elif opcion == "Xeno-canto":
     st.subheader("Información detallada del dataset Xeno-canto:")
     detailed_info(df_xeno)
@@ -88,8 +88,14 @@ def comparative_info(df):
         prcv = (df["latitudeDecimal"].notnull() & df["longitudeDecimal"].notnull())
 
     prcv = round(((prcv.sum() * 100) / len(df)), 2)
+    try:
+        if len(df["eventDate"]) > len(df["modified"]):
+            prfv = (df["eventDate"].notnull() & df["eventDate"].apply(lambda x: validation.date_validation(x)))
+        else:
+             prfv = (df["modified"].notnull() & df["modified"].apply(lambda x: validation.date_validation(x)))
+    except KeyError:
+        prfv = (df["eventDate"].notnull() & df["eventDate"].apply(lambda x: validation.date_validation(x)))
 
-    prfv = (df["eventDate"].notnull() & df["eventDate"].apply(lambda x: validation.date_validation(x)))
     prfv = (prfv.sum() * 100) / len(df)
 
     pccp = len(df.isnull()) / (len(df) * len(df.columns)) * 100
@@ -97,7 +103,7 @@ def comparative_info(df):
     return prcv, prfv, pccp
 
 prcv_iadiza, prfv_iadiza, pccp_iadiza = comparative_info(df_iadiza)
-prcv_inaturalist, prfv_inaturalist, pccp_inaturalist = comparative_info(df_inatualist)
+prcv_inaturalist, prfv_inaturalist, pccp_inaturalist = comparative_info(df_inaturalist)
 prcv_xeno, prfv_xeno, pccp_xeno = comparative_info(df_xeno)
 
 
@@ -109,10 +115,10 @@ st.table({
         "Porcentaje de campos completados en promedio": f"{round(pccp_iadiza, 2)}%"
     },
     "Inaturalist": {
-        "Cantidad de registros": len(df_inatualist),
+        "Cantidad de registros": len(df_inaturalist),
         "Porcentaje de registros con coordenadas validas": f"{round(prcv_inaturalist, 2)}%",
         "Porcentaje de registros con fechas validas": f"{round(prfv_inaturalist, 2)}%",
-        "Porcentaje de campos completados en promedio": f"{round(prfv_inaturalist, 2)}%"
+        "Porcentaje de campos completados en promedio": f"{round(pccp_inaturalist, 2)}%"
     },
     "Xeno-canto": {
         "Cantidad de registros": len(df_xeno),
