@@ -105,21 +105,21 @@ prcv_xeno, prfv_xeno, pccp_xeno = comparative_info(df_xeno)
 st.table({
     "Iadiza": {
         "Cantidad de registros": len(df_iadiza),
-        "Porcentaje de registros con coordenadas validas": f"{prcv_iadiza}%",
-        "Porcentaje de registros con fechas validas": f"{prfv_iadiza}%",
-        "Porcentaje de campos completados en promedio": round(pccp_iadiza, 2)
+        "Porcentaje de registros con coordenadas validas": f"{round(prcv_iadiza, 2)}%",
+        "Porcentaje de registros con fechas validas": f"{round(prfv_iadiza, 2)}%",
+        "Porcentaje de campos completados en promedio": f"{round(pccp_iadiza, 2)}%"
     },
     "Inaturalist": {
         "Cantidad de registros": len(df_inatualist),
-        "Porcentaje de registros con coordenadas validas": f"{prcv_inaturalist}%",
+        "Porcentaje de registros con coordenadas validas": f"{round(prcv_inaturalist, 2)}%",
         "Porcentaje de registros con fechas validas": f"{round(prfv_inaturalist, 2)}%",
-        "Porcentaje de campos completados en promedio": round(pccp_inaturalist, 2)
+        "Porcentaje de campos completados en promedio": f"{round(prfv_inaturalist, 2)}%"
     },
     "Xeno-canto": {
         "Cantidad de registros": len(df_xeno),
-        "Porcentaje de registros con coordenadas validas": f"{prcv_xeno.round(2)}%",
-        "Porcentaje de registros con fechas validas": f"{prfv_xeno.round(2)}%",
-        "Porcentaje de campos completados en promedio": round(pccp_xeno, 2)
+        "Porcentaje de registros con coordenadas validas": f"{round(prcv_xeno, 2)}%",
+        "Porcentaje de registros con fechas validas": f"{round(prfv_xeno, 2)}%",
+        "Porcentaje de campos completados en promedio": f"{round(pccp_xeno, 2)}%"
     }
 })
 
