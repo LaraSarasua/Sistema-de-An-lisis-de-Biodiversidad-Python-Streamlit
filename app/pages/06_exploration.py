@@ -70,7 +70,6 @@ def detailed_info(df):
 if opcion == "Iadiza":
     st.subheader("Información detallada del dataset Iadiza:")
     detailed_info(df_iadiza)
-    st.write(df_iadiza.info())
 elif opcion == "Inaturalist":
     st.subheader("Información detallada del dataset Inaturalist:")
     detailed_info(df_inatualist)
@@ -124,3 +123,20 @@ st.table({
 })
 
 
+st.divider()
+
+##selector correspondiente al punto d
+
+st.selectbox("Selecciona un dataset para ver su documento markdown", ["Iadiza", "Inaturalist", "Xeno-canto"], key="selector")
+
+md_files = {
+    "Iadiza": Path(__file__).parent.parent.parent / "documentation" / "dataset_iadiza.md",
+    "Inaturalist": Path(__file__).parent.parent.parent / "documentation" / "dataset_inaturalist.md",
+    "Xeno-canto": Path(__file__).parent.parent.parent / "documentation" / "dataset_xeno-canto.md"
+}
+
+if st.session_state.selector in md_files:
+    md_path = md_files[st.session_state.selector]
+    with open(md_path, "r", encoding="utf-8") as file:
+        md_content = file.read()
+        st.markdown(md_content)
