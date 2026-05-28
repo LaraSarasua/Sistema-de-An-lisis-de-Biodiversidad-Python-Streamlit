@@ -89,10 +89,7 @@ def comparative_info(df):
 
     prcv = round(((prcv.sum() * 100) / len(df)), 2)
     try:
-        if len(df["eventDate"]) > len(df["modified"]):
-            prfv = (df["eventDate"].notnull() & df["eventDate"].apply(lambda x: validation.date_validation(x)))
-        else:
-             prfv = (df["modified"].notnull() & df["modified"].apply(lambda x: validation.date_validation(x)))
+        prfv = (df["modified"].notnull() & df["modified"].apply(lambda x: validation.date_validation(x)))
     except KeyError:
         prfv = (df["eventDate"].notnull() & df["eventDate"].apply(lambda x: validation.date_validation(x)))
 
@@ -145,4 +142,4 @@ if st.session_state.selector in md_files:
     md_path = md_files[st.session_state.selector]
     with open(md_path, "r", encoding="utf-8") as file:
         md_content = file.read()
-        st.markdown(md_content)
+        st.markdown(md_content[40])
