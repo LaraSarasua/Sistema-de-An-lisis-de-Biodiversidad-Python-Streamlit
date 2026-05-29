@@ -68,7 +68,9 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 │       ├── 02_system_operations.py
 │       ├── 03_search.py
 │       ├── 04_visualization.py
-│       └── 05_records_management.py
+│       ├── 05_records_management.py
+│       ├── 06_exploration.py
+│       └── 07_data_sheet.py
 ├── requirements.txt
 ├── README.md
 ├── LICENSE.md
