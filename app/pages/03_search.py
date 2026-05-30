@@ -146,7 +146,7 @@ with btn3:
             if len(modified) == 2:
                 first, last = modified
                 first_ts = pd.to_datetime(first, utc=True)
-                last_ts = pd.to_datetime(last, utc=True)
+                last_ts = pd.to_datetime(last, utc=True) + pd.Timedelta(hours=23, minutes=59, seconds=59)
 
                 df_resu[col_date] = pd.to_datetime(df_resu[col_date], errors="coerce", utc=True)
 
