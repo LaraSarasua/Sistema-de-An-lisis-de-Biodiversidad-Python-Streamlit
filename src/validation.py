@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 from datetime import datetime
 import reading
+import pandas as pd
 
 from numpy import record
 
@@ -134,27 +135,26 @@ def exist_decimalLatitude_decimalLongitude (record , latPos, lonPos):
     #    return True
    #else: 
   #       return False
-def date_validation(date):
+def check_invalid_date(date_val):
 
-    """
-
-    Validates if a given date string is in the format "dd/mm/yy" and can be parsed into a date object.
-
-    Args:        
-        date (str): The date string to validate.
-
-    Returns:        
-        bool: True if the date is valid and in the correct format, False otherwise.
-
-    """
-    try:
-        datetime.strptime(date, "%Y-%m-%d")
-        if date <= datetime.now().strftime("%Y-%m-%d"):
-            return True
-        else:
-            return False
-    except (ValueError, TypeError):
+    if pd.isna(date_val) or str(date_val).strip() == "":
         return False
+        
+    try:
+        parsed_date = pd.to_datetime(str(date_val).strip())
+        year = parsed_date.year
+        
+        if year < 1000:
+            return True
+            
+        current_year = datetime.now().year
+        if year > current_year:
+            return True
+            
+        return False
+        
+    except Exception:
+        return True
 
 
 
@@ -203,14 +203,20 @@ def countrycode_validation(countryCode):
     Returns:
         bool: True if the country code is valid, False otherwise.
     """
-    try:
-        countryCode = str(countryCode)
-        if (len(countryCode) != 2) or (not countryCode.isalpha()):
+    if pd.isna(countryCode) or str(countryCode).strip() == "":
             return False
-        else:
-            return True
-    except (ValueError, TypeError):
-        return False
+            
+    try:
+            code = str(countryCode).strip()
+            
+            if len(code) != 2 or not code.isalpha() or code.upper() == "ZZ":
+                return True
+                
+            return False
+            
+    except Exception:
+        return True
+
 
 
 
@@ -269,7 +275,7 @@ def records_with_invalid_dates(filePath, delim, encod):
         reader = csv.DictReader(file, delimiter=delim)
         for record in reader:
             date = record["eventDate"]
-            if not date_validation(date):
+            if not check_invalid_date(date):
                 invalid_dates.append(record)
     return invalid_dates
 
@@ -443,3 +449,20 @@ def all_longitude_validations(filePath, delim, encod):
                 longitude_invalid_records.append(record)    
 
     return longitude_invalid_records
+
+
+
+
+def coords_validation(row, col_decimal_latitude,col_decimal_longitude):
+    lat, lon = row[col_decimal_latitude], row[col_decimal_longitude]
+    if pd.isna(lat) or pd.isna(lon): return False
+    try:
+        return not (-90 <= float(lat) <= 90 and -180 <= float(lon) <= 180)
+    except ValueError:
+        return True
+
+def coordinateuncertaintyinmeters_validation_pandas(x):
+    if pd.isna(x) or str(x).strip() == "": 
+        return False
+    else:
+        return True

@@ -1,9 +1,15 @@
 import csv
+import reading
 import register
 from pathlib import Path
 from utils import generate_output_name
 from utils import return_operation
-from validation import *
+from reading import *
+import pandas as pd
+import numpy as np
+from pathlib import Path
+
+import validation
 
 #FUNCION 6a
 
@@ -355,18 +361,18 @@ def sanitize_dataset(input_path, delimiter, encoding):
 
                 #validacion de fechas
                 date_value = record.get("eventDate", "")
-                if not date_validation(date_value):
+                if not validation.date_validation(date_value):
                     reasons["invalid_date"] += 1
                     invalid = True
 
                 #validacion de countrycode
                 country = record.get("countryCode", "")
-                if not countrycode_validation(country):
+                if not validation.countrycode_validation(country):
                     reasons["invalid_country"] += 1
                     invalid = True
 
                 #validacion uncertainty
-                if not coordinateuncertaintyinmeters_validation(record):
+                if not validation.coordinateuncertaintyinmeters_validation(record):
                     reasons["invalid_uncertainty"] += 1
                     invalid = True
 
@@ -405,3 +411,109 @@ def sanitize_dataset(input_path, delimiter, encoding):
         register.register_operation(record)
 
 
+
+
+def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', limit=None):
+
+    input_path = Path(input_path)
+    
+    try:
+        if not input_path.exists():
+            raise FileNotFoundError(f"Input dataset not found: {input_path}")
+
+ 
+        BASE_DIR = Path(__file__).resolve().parent.parent
+        output_path = BASE_DIR / "processed_datasets"
+        output_path.mkdir(parents=True, exist_ok=True)
+        
+        df = pd.read_csv(input_path, delimiter=delim, encoding=enc, low_memory=False,nrows=limit)
+        columns_list = df.columns.to_list()
+        total_initial = len(df)
+        
+        reasons = {
+            "invalid_coordinates_nulled": 0,
+            "invalid_date_nulled": 0,
+            "invalid_country_nulled": 0,
+            "invalid_uncertainty_nulled": 0
+        }
+
+        null_columns= reading.ret_fully_null_columns(df)
+        df.drop(columns=null_columns, inplace=True)
+
+
+        possible_date_cols = ['eventDate', 'modified']
+        
+        for date_col in possible_date_cols:
+            if date_col in df.columns:
+                
+                mask_date = df[date_col].apply(validation.check_invalid_date)
+
+                #print(mask_date)
+                
+                reasons["invalid_date_nulled"] += mask_date.sum() 
+                df.loc[mask_date, date_col] = np.nan
+
+        # Codigo de pais
+        if 'countryCode' in df.columns:
+
+            mask_country = df['countryCode'].apply(validation.countrycode_validation)
+            reasons["invalid_country_nulled"] = mask_country.sum()
+            df.loc[mask_country, 'countryCode'] = np.nan
+
+       # Coordenadas
+        col_decimal_latitude = "decimalLatitude" if "decimalLatitude" in columns_list else "latitudeDecimal"
+        col_decimal_longitude = "decimalLongitude" if "decimalLongitude" in columns_list else "longitudeDecimal"
+
+        if col_decimal_longitude in df.columns and col_decimal_latitude in df.columns:
+            
+            mask_coords = df.apply(
+                lambda row: validation.coords_validation(
+                    row, 
+                    col_decimal_latitude=col_decimal_latitude, 
+                    col_decimal_longitude=col_decimal_longitude
+                ), 
+                axis=1
+            )
+            
+            reasons["invalid_coordinates_nulled"] = mask_coords.sum()
+            
+            df.loc[mask_coords, [col_decimal_latitude, col_decimal_longitude]] = np.nan
+
+        # Incertidumbre
+        if 'coordinateUncertaintyInMeters' in df.columns:
+            mask_uncert = df['coordinateUncertaintyInMeters'].apply(validation.coordinateuncertaintyinmeters_validation_pandas)
+            reasons["invalid_uncertainty_nulled"] = mask_uncert.sum()
+            df.loc[mask_uncert, 'coordinateUncertaintyInMeters'] = np.nan
+
+        # Duplicados
+        df.drop_duplicates(inplace=True)
+        total_final = len(df)
+        deleted_duplicates = total_initial - total_final
+
+        # Salida
+        output_file = output_path / output_name
+        df.to_csv(output_file, index=False, encoding='utf-8')
+
+        # Estadisticas
+        report = {
+            "total_records_initial": total_initial,
+            "total_records_final": total_final,
+            "deleted_duplicates": deleted_duplicates,
+            "empty_columns_dropped": null_columns,
+            "fields_nulled_reasons": reasons,
+            "estado": "SUCCESS"
+        }
+
+        print(f"\n--- Ruta original: {input_path.name} ---")
+        print(f"Total inicial: {total_initial} | Total final: {total_final}")
+        print(f"Duplicados eliminados: {deleted_duplicates}")
+        print(f"Columnas vacías eliminadas: {len(null_columns)}")
+        print("Campos invalidados (reemplazados por nulos):")
+        for key, value in reasons.items():
+            print(f" - {key}: {value}")
+
+        return report
+
+    except Exception as e:
+        print(f"Error procesando {input_path}: {e}")
+        return None
