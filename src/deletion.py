@@ -446,7 +446,7 @@ def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', li
         for date_col in possible_date_cols:
             if date_col in df.columns:
                 
-                mask_date = df[date_col].apply(validation.check_invalid_date)
+                mask_date = ~(df[date_col].apply(validation.check_invalid_date))
 
                 #print(mask_date)
                 

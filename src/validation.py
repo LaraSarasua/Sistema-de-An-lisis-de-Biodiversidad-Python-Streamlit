@@ -127,16 +127,7 @@ def exist_decimalLatitude_decimalLongitude (record , latPos, lonPos):
 
 
 
-## Punto C
-
-#def date_validation (date):
-
-   #if datetime.strptime(date, "%d/%m/%y"):
-    #    return True
-   #else: 
-  #       return False
 def check_invalid_date(date_val):
-
     if pd.isna(date_val) or str(date_val).strip() == "":
         return False
         
@@ -145,17 +136,17 @@ def check_invalid_date(date_val):
         year = parsed_date.year
         
         if year < 1000:
-            return True
-            
+            return False
+
         current_year = datetime.now().year
         if year > current_year:
-            return True
+            return False
             
-        return False
+        return True
         
     except Exception:
-        return True
 
+        return False
 
 
 

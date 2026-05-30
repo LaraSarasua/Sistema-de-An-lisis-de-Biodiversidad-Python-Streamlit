@@ -13,9 +13,9 @@ raw_paths = utils.get_all_raw_paths()
 st.header("informacion general de los datasets")
 
 
-df_iadiza = utils.generate_dataframe("Iadiza", use_raw=True)
-df_inaturalist = utils.generate_dataframe("Inaturalist", use_raw=True)
-df_xeno = utils.generate_dataframe("Xeno-canto", use_raw=True)
+df_iadiza = utils.generate_dataframe("Iadiza")
+df_inaturalist = utils.generate_dataframe("Inaturalist")
+df_xeno = utils.generate_dataframe("Xeno-canto")
 
 ## tabla correspondiente al punto A
 
@@ -82,20 +82,31 @@ st.divider()
 st.subheader("Tabla comparativa de los datasets")
 
 def comparative_info(df):
+    
+    columns = df.columns.tolist()
+
     try:
         prcv = (df["decimalLatitude"].notnull() & df["decimalLongitude"].notnull())
     except KeyError:
-        prcv = (df["latitudeDecimal"].notnull() & df["longitudeDecimal"].notnull())
+        try:
+            prcv = (df["latitudeDecimal"].notnull() & df["longitudeDecimal"].notnull())
+        except KeyError:
+            prcv = 0
+    
+    if prcv is not 0:
+        prcv = round(((prcv.sum() * 100) / len(df)), 2)
 
-    prcv = round(((prcv.sum() * 100) / len(df)), 2)
-    try:
-        prfv = (df["modified"].notnull() & df["modified"].apply(lambda x: validation.date_validation(x)))
-    except KeyError:
-        prfv = (df["eventDate"].notnull() & df["eventDate"].apply(lambda x: validation.date_validation(x)))
+
+    if "modified" in columns:
+        prfv = (df["modified"].apply(lambda x: validation.check_invalid_date(x)))
+    elif "eventDate" in columns:
+        prfv = (df["eventDate"].apply(lambda x: validation.check_invalid_date(x)))
+
 
     prfv = (prfv.sum() * 100) / len(df)
 
     pccp = len(df.isnull()) / (len(df) * len(df.columns)) * 100
+
 
     return prcv, prfv, pccp
 
@@ -142,4 +153,4 @@ if st.session_state.selector in md_files:
     md_path = md_files[st.session_state.selector]
     with open(md_path, "r", encoding="utf-8") as file:
         md_content = file.read()
-        st.markdown(md_content[40])
+        st.markdown(md_content)
