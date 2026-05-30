@@ -43,11 +43,11 @@ if st.session_state["previous_dataset"] != dataset_name:
     
     st.session_state["previous_dataset"] = dataset_name
 
-df_full = utilstreamlit.generate_dataframe(dataset_name, use_raw=True)
+df_full = utilstreamlit.generate_dataframe(dataset_name)
 columns_list = df_full.columns.to_list()
 
 
-df_full = utilstreamlit.generate_dataframe(dataset_name, use_raw=True)
+df_full = utilstreamlit.generate_dataframe(dataset_name)
 columns_list = df_full.columns.to_list()
 
 with st.expander("Búsqueda por texto libre",expanded=False):
