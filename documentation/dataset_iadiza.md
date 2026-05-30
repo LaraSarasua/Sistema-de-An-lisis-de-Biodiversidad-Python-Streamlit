@@ -15,7 +15,7 @@ La información proviene principalmente de localidades de Argentina y algunos pa
 * Coordenadas del límite sur: -22.25
 
 ### Cobertura temporal
-* 2001-09-14 - 2016-09-15 [Ir a nota 1](#nota-1)
+* 2001-09-14 - 2016-09-15 
 
 ### Separador de campos utilizado en los archivos
 - "\t"
@@ -39,6 +39,3 @@ La información proviene principalmente de localidades de Argentina y algunos pa
 - metadata.xml = Metadata de la descarga de GBIF.
 - meta.xml = Describe la estructura del dataset
 
-
-## Nota 1
-La información no se encontraba en los archivos xml, entonces se creó un módulo para procesar los datos. [Ver utils.py](../src/utils.py)
