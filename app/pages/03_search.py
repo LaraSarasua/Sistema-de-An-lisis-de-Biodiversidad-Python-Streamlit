@@ -16,27 +16,6 @@ import utilstreamlit
 import modifications
 import utils
 
-column_display_names = {
-    "gbifID" : "ID",
-    "id" : "ID",
-    "scientificName": "Nombre Científico",
-    "countryCode": "Código País",
-    "country": "País",
-    "stateProvince": "Provincia",
-    "modified": "Fecha Modificación",
-    "eventDate": "Fecha Evento",
-    "recordedBy": "Observador",
-    "decimalLatitude": "Latitud",
-    "latitudeDecimal": "Latitud",
-    "decimalLongitude": "Longitud",
-    "longitudeDecimal": "Longitud",
-    "kingdom": "Reino",
-    "family": "Familia",
-    "sex": "Sexo",
-    "references": "Referencias",
-    "license": "Licencia"
-}
-
 def clean_inputs_dataframe():
     if "search_resu" in st.session_state:
         del st.session_state["search_resu"]
@@ -218,7 +197,7 @@ if "search_resu" in st.session_state:
         primary_columns = [column for column in primary_columns if column is not None and column in df_resu.columns]
         sort_col1,sort_col2 = st.columns(2)
         with sort_col1:
-            sort = st.selectbox("Ordenar resultados:", primary_columns, format_func=lambda x: column_display_names.get(x, x))
+            sort = st.selectbox("Ordenar resultados:", primary_columns, format_func=lambda x: utilstreamlit.TRANSLATIONS.get(x, x))
         with sort_col2:
             order = st.selectbox("Orden:",["Ascendente", "Descendente"])
             ascending = True if order == "Ascendente" else False
@@ -235,7 +214,7 @@ if "search_resu" in st.session_state:
 
         st.divider()
 
-        st.dataframe(df_page, height=(len(df_page) * 35) + 40,hide_index=True, column_config=column_display_names)
+        st.dataframe(df_page, height=(len(df_page) * 35) + 40,hide_index=True, column_config=utilstreamlit.TRANSLATIONS)
 
         st.divider()
         btn1,btn2 = st.columns(2)

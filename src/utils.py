@@ -249,7 +249,7 @@ def clean_name(route):
     
     if "iadiza" in clean:
         return "Iadiza"
-    elif "naturalist" in clean: # Ojo acá, ¿el archivo se llama inaturalist o inatura?
+    elif "naturalist" in clean: 
         return "iNaturalist"        
     else:
         return "Xeno-canto"
