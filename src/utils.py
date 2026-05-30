@@ -189,28 +189,32 @@ Returns:
         "Iadiza": {
             "path": route_iadiza,
             "raw_route": BASE_DIR / "raw_datasets" / "Colección Ornitológica del IADIZA-CCT CONICET Mendoza IADIZA-COI" / "occurrence.txt",
-            "delim": "\t",
+            "delim_raw": "\t",
+            "delim_proccesed": ","
         },
 
     "Inaturalist": {
         "path": route_inaturalist,
         "raw_route": BASE_DIR / "raw_datasets" / "inaturalist-filtered" / "observations.csv",
-        "delim": ",",
+        "delim_raw": ",",
+        "delim_proccesed" : ","
     },
 
     "Xeno-canto": {
         "path": route_xeno,
         "raw_route": BASE_DIR / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Occurrence.txt",
-        "delim": ",",
+        "delim_raw": ",",
+        "delim_proccesed" : ","
     }
 }
 
     route_type = "raw_route" if use_raw else "path"
+    delim_type = "delim_raw" if use_raw else "delim_proccesed"
 
     if dic_dataset[name_dataset][route_type].exists():
 
         path = dic_dataset[name_dataset][route_type]
-        delim = dic_dataset[name_dataset]["delim"]
+        delim = dic_dataset[name_dataset][delim_type]
         return path, delim
     
     return None, None
