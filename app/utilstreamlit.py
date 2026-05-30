@@ -12,6 +12,29 @@ log_path = ruta_base / "logs" / "operations.log"
 import utils
 header = ["Fecha", "Dataset", "Operación", "Cantidad", "Estado"]
 
+TRANSLATIONS = {
+    "locality": "Localidad",
+    "gbifID" : "ID",
+    "id" : "ID",
+    "scientificName": "Nombre Científico",
+    "countryCode": "Código de País",
+    "country": "País",
+    "stateProvince": "Provincia",
+    "modified": "Fecha Modificación",
+    "eventDate": "Fecha Evento",
+    "recordedBy": "Observador",
+    "decimalLatitude": "Latitud",
+    "latitudeDecimal": "Latitud",
+    "decimalLongitude": "Longitud",
+    "longitudeDecimal": "Longitud",
+    "kingdom": "Reino",
+    "family": "Familia",
+    "sex": "Sexo",
+    "references": "Referencias",
+    "license": "Licencia"
+}
+
+
 def select_dataset_sidebar():
 
     names_datasets = [
