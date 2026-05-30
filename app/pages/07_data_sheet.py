@@ -3,7 +3,6 @@ import pandas as pd
 import utilstreamlit
 import streamlit as st
 
-
 import folium
 from streamlit_folium import st_folium
 
@@ -61,7 +60,8 @@ def add_marker(row):
     folium.Marker(
         [row[lat],
          row[lon]],
-        icon=folium.Icon(color=color)
+        icon=folium.Icon(color=color),
+        popup= utilstreamlit.get_popup_info(row)
     ).add_to(mapa)
 
 

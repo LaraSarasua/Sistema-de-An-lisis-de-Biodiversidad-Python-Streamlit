@@ -123,3 +123,19 @@ def clean_and_count_countries(df):
         country_count = df_clean["country"].nunique(dropna=True)
         
     return df_clean, country_count
+
+list_taxonomic_keys = ["kingdom", "family", "scientificName"]
+list_location_keys = ["locality", "stateProvince", "country", "countryCode"]
+list_date_keys = ["modified"]
+
+def get_popup_info(row):
+    # taxonómica de la especie observada, lugar y fecha de la observación
+    info = "Información de la observación:\n"
+    for key in row.index:
+        if key in list_taxonomic_keys:
+            info += f"{row[key]} \n"
+        if key in list_location_keys:
+            info += f"{row[key]} \n"
+        if key in list_date_keys:
+            info += f"{row[key]} \n"
+    return info
