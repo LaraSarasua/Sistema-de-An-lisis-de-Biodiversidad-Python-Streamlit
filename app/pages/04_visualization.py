@@ -9,12 +9,20 @@ sys.path.append(str(base_path))
 from utilstreamlit import generate_dataframe
 
 from modules.visualization_mods import geography
+from modules.visualization_mods import date
+
 
 st.title("Visualización")
 
 dataset_name = st.session_state.get("current_dataset", "Iadiza") 
 df = generate_dataframe(dataset_name)
 
-st.subheader("Distribución de registros por localidad")
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["Localidad", "Estadística Anual", "Taxonomía", "Registros no Nulos", "Datasets"])
 
-geography.geographic_stats(df)
+with tab1:
+    st.subheader("Distribución de registros por localidad")
+    geography.geographic_stats(df)
+
+with tab2:
+    st.subheader("Distribución de registros por año")
+    date.records_per_year(df)

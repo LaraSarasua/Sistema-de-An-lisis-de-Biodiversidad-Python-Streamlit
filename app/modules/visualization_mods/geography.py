@@ -23,7 +23,7 @@ def geographic_stats(df):
             st.warning("No se encontraron columnas geográficas válidas.")
         else:
             selected_column = st.selectbox(
-                "Seleccione un grupo de columnas: ",
+                "Seleccione una categoría: ",
                 available_columns,
                 format_func=lambda col: utilstreamlit.TRANSLATIONS.get(col, col)
             )
@@ -54,13 +54,18 @@ def geographic_stats(df):
                     grouped,
                     x=selected_column,
                     y="count",
-                    title=f"Top {items_amount} valores en {translated_name}",
+                    title=f"Top {items_amount} valores por {translated_name}",
                     labels={
                         selected_column: translated_name,
                         "count": "Número de registros" 
-                    }
+                    },
+                    color_discrete_sequence=["#EDC100"],
                 )
 
+                fig.update_layout(
+                    width=800, height=600, margin=dict(t=50),
+                    template = "plotly"
+                    )
                 st.plotly_chart(fig, width="stretch")
     else:
         st.warning("El dataset seleccionado no se encuentra.")
