@@ -53,6 +53,21 @@ st.title("Página de Búsqueda")
 
 
 dataset_name = st.session_state["current_dataset"]
+
+if "previous_dataset" not in st.session_state:
+    st.session_state["previous_dataset"] = dataset_name
+
+
+if st.session_state["previous_dataset"] != dataset_name:
+    if "search_resu" in st.session_state:
+        del st.session_state["search_resu"]
+    
+    st.session_state["previous_dataset"] = dataset_name
+
+df_full = utilstreamlit.generate_dataframe(dataset_name, use_raw=True)
+columns_list = df_full.columns.to_list()
+
+
 df_full = utilstreamlit.generate_dataframe(dataset_name, use_raw=True)
 columns_list = df_full.columns.to_list()
 
@@ -161,6 +176,8 @@ with btn3:
                 else:
                     df_resu = df_resu[((df_resu[col_date] >= first_ts) & (df_resu[col_date] <= last_ts)) | df_resu[col_date].isna()]
         st.session_state["search_resu"] = df_resu
+
+        st.rerun()
 
 
 with btn4:
