@@ -32,35 +32,6 @@ def search_records(df, filters):
         
     return records_list
 
-def _validate_updates(updates_dict):
-    """
-    Internal function that evaluates the new values intended for update using specific validation rules from validation.py.
-
-    Args:
-        updates_dict (dict): A dictionary where keys are the column names to be
-                             updated and values are the new data to be validated.
-
-    Raises:
-        ValueError: If any value fails to meet the formatting or range rules 
-                    defined for its specific column.
-    """
-    for column, value in updates_dict.items():
-        
-        if column == "eventDate":
-            if not validation.date_validation(value):
-                raise ValueError(f"Formato de fecha inválido para '{value}'.")
-
-        elif column == "countryCode":
-            if not validation.countrycode_validation(value):
-                raise ValueError(f"Código de país '{value}' inválido.")
-
-        elif column == "coordinateUncertaintyInMeters":
-            temp_record = {column:value}
-            if not validation.coordinateuncertaintyinmeters_validation(temp_record):
-                raise ValueError(f"'{value}' está fuera del rango de coordinadas.")
-
-
-
 
 def _validate_updates(updates_dict):
     """
