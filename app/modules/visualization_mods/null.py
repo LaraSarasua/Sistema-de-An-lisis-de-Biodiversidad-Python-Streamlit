@@ -1,34 +1,50 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
+import altair as alt
 import reading
 
 def no_null_records(df):
     if df is None:
         st.warning("El dataset seleccionado no se encuentra.")
         return
+
     null_perc = reading.ret_missing_data_perc(df)
     clean_data = {
         col: 100.0 - float(perc.replace("%", "")) 
         for col, perc in null_perc.items()
     }
         
-    df_fullness = (
-        pd.DataFrame(list(clean_data.items()), columns=["Columna", "Completitud (%)"])
-        .sort_values(by="Completitud (%)", ascending=True)
+    df_fullness = pd.DataFrame(
+        list(clean_data.items()), 
+        columns=["Atributos", "Completitud (%)"]
     )
 
-    fig = px.bar(df_fullness,
-            y="Columna",           
-            x="Completitud (%)", 
-            color_discrete_sequence=["#00C4B6"],
-            orientation='h'
+    bars = alt.Chart(df_fullness).mark_bar(
+        cornerRadiusEnd= 3.3
+    ).encode(
+        x=alt.X('Completitud (%):Q', title='Completitud (%)', scale=alt.Scale(domain=[0, 100])),
+        y=alt.Y('Atributos:N', sort='-x', title=None), 
+        color=alt.Color('Completitud (%):Q', scale=alt.Scale(scheme='teals'), legend=None)
     )
-        
-    fig.update_layout(
-            width=850, height=600, margin=dict(t=50),
-            template="plotly"
+
+    text = bars.mark_text(
+        align='right',
+        baseline='middle',
+        dx=-5 
+    ).encode(
+        text=alt.Text('Completitud (%):Q', format='.1f'), 
+        color=alt.condition(
+            alt.datum['Completitud (%)'] > 15,
+            alt.value('white'),
+            alt.value('black') 
+        )
     )
-        
-    st.plotly_chart(fig)
-        
+
+    chart = (bars + text).properties(
+        height=alt.Step(20) 
+    ).configure_axis(
+        labelFontSize=12,
+        titleFontSize=14
+    )
+
+    st.altair_chart(chart, width='stretch')

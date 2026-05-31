@@ -29,7 +29,6 @@ def records_per_year(df):
             df_years,
             x="Año",
             y="Cantidad de Registros",
-            title="Evolución temporal",
             markers=True,
             color_discrete_sequence=["#64FCBD"],
     )
