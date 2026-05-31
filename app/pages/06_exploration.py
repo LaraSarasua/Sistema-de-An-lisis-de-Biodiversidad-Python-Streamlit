@@ -2,7 +2,7 @@ import streamlit as st
 from pathlib import Path
 import utils
 import validation
-
+import utilstreamlit
 st.set_page_config(layout="wide")
 
 st.title("Exploración")
@@ -13,9 +13,9 @@ raw_paths = utils.get_all_raw_paths()
 st.header("informacion general de los datasets")
 
 
-df_iadiza = utils.generate_dataframe("Iadiza")
-df_inaturalist = utils.generate_dataframe("Inaturalist")
-df_xeno = utils.generate_dataframe("Xeno-canto")
+df_iadiza = utilstreamlit.generate_dataframe("Iadiza")
+df_inaturalist = utilstreamlit.generate_dataframe("Inaturalist")
+df_xeno = utilstreamlit.generate_dataframe("Xeno-canto")
 
 ## tabla correspondiente al punto A
 
