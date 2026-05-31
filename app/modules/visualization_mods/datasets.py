@@ -29,12 +29,18 @@ def get_comparative_data(base_path):
         else:
             porc_coords = 0.0
 
+        col_date = None
         if "eventDate" in df.columns:
-            resultados_fechas = df["eventDate"].apply(validation.check_invalid_date)
-            fechas_validas = resultados_fechas.sum()
-            porc_fechas = round((fechas_validas / total) * 100, 2)
+            col_date = "eventDate"
+        elif "modified" in df.columns:
+            col_date = "modified"
+
+        if col_date:
+            date_results = df[col_date].apply(validation.check_invalid_date)
+            valid_dates = date_results.sum()
+            porc_dates = round((valid_dates / total) * 100, 2)
         else:
-            porc_fechas = 0.0
+            porc_dates = 0.0
 
         total_cells = df.count().sum()
         possible_cells = df.size 
@@ -44,7 +50,7 @@ def get_comparative_data(base_path):
             "Dataset": dataset,
             "Total Registros": total,
             "Coordenadas Válidas (%)": porc_coords,
-            "Fechas Válidas (%)": porc_fechas,
+            "Fechas Válidas (%)": porc_dates,
             "Completitud Promedio (%)": porc_completitud
         })
 
