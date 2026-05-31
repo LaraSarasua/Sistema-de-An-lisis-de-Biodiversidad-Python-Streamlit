@@ -7,30 +7,45 @@ import folium
 from streamlit_folium import st_folium
 
 
+from pathlib import Path
+base_path = Path(__file__).resolve().parent.parent.parent
+
 list_value = []
 color_list = ["blue", "green", "orange", "red", "purple"]
-
 
 mapa = folium.Map(
     location=[-33.457606, -65.346857],
     zoom_start=5
 )
 
-
 dataset = st.session_state["current_dataset"]
 
-if dataset == "Inaturalist":
+@st.cache_data
+def load_multimedia(route, delim, column_id):
+    try:
+        df = pd.read_csv(route, sep=delim)
+        df[column_id] = df[column_id].astype(str)
+        return df
+    except FileNotFoundError:
+        return pd.DataFrame() 
 
+if dataset == "Inaturalist":
+    route_multimedia = Path(base_path) / "raw_datasets" / "inaturalist-filtered" / "media.csv"
+    col_id = "id"
+    col_url = "identifier"
+    delim = ","
     lat = "decimalLatitude"
     lon = "decimalLongitude"
 
 elif dataset == "Xeno-canto":
-
+    route_multimedia = Path(base_path) / "raw_datasets" / "xeno-canto-bird-sounds-filtered" / "Multimedia.txt"
+    col_id = "CoreId"
+    col_url = "Identifier"
+    delim = ","
     lat = "latitudeDecimal"
     lon = "longitudeDecimal"
 
 else:
-
     st.warning("El dataset no posee coordenadas geográficas.")
     st.stop()
 
@@ -42,9 +57,7 @@ def selected_column(df):
 
     return column
 
-
 def get_color(value):
-
     if value not in list_value:
         return "gray"
 
@@ -52,21 +65,18 @@ def get_color(value):
 
     return color_list[index % len(color_list)]
 
-
 def add_marker(row):
-
     color = get_color(row[colum])
 
     folium.Marker(
         [row[lat],
          row[lon]],
         icon=folium.Icon(color=color),
-        popup= utilstreamlit.get_popup_info(row)
+        popup= utilstreamlit.get_popup_info(row),
+        tooltip=str(row["id"])
     ).add_to(mapa)
 
-
 st.title("🌎 Ficha de datos")
-
 
 # Recibe la información de los resultados de la búsqueda.
 if (
@@ -74,11 +84,9 @@ if (
     and
     not st.session_state["filtered_df"].empty
 ):
-
     df = st.session_state["filtered_df"].copy()
 
 else:
-
     st.warning(
         "No hay resultados de búsqueda para mostrar."
     )
@@ -98,7 +106,6 @@ df[lon] = pd.to_numeric(
     errors="coerce"
 )
 
-
 # Elimino filas con coordenadas nulas.
 df_map = df.dropna(
     subset=[
@@ -106,7 +113,6 @@ df_map = df.dropna(
         lon
     ]
 )
-
 
 # Filtro coordenadas inválidas.
 df_map = df_map[
@@ -119,14 +125,10 @@ df_map = df_map[
     (df_map[lon] <= 180)
 ]
 
-
 amount_original_df = len(df)
-
 amount_filtered_df = len(df_map)
 
-
 colum = selected_column(df_map)
-
 
 list_value = list(
     df_map[colum]
@@ -134,20 +136,41 @@ list_value = list(
     .unique()
 )
 
-
 df_map.apply(add_marker, axis=1)
 
+col_mapa, col_ficha = st.columns([6, 4])
 
-st_folium(mapa)
+with col_mapa:
+    map_data = st_folium(mapa) 
+    st.write(f"Cantidad de registros excluidos del mapa: {amount_original_df - amount_filtered_df}")
+    if st.button("Volver a la búsqueda"):
 
+        st.switch_page(
+            "pages/03_search.py"
+        )
+        
+with col_ficha:
+    # Punto D, mostrar multimedia
+    if map_data and map_data.get("last_object_clicked_tooltip"):
+        record_id = map_data["last_object_clicked_tooltip"]
+        st.subheader("Información Multimedia")
 
-st.write(
-    f"Cantidad de registros excluidos del mapa: {amount_original_df - amount_filtered_df}"
-)
+        df_multi = load_multimedia(route_multimedia, delim, col_id)
+        if df_multi.empty:
+             st.error(f"No se encontró el archivo multimedia para {dataset}.")
+        else:
+            files = df_multi[df_multi[col_id] == str(record_id)]
 
+            if files.empty:
+                st.info("No hay archivos multimedia para esta observación.")
+            else:
+                for index, file in files.iterrows():
+                    url = file[col_url]
+                    formato = str(file.get("format","")).lower()
 
-if st.button("Volver a la búsqueda"):
-
-    st.switch_page(
-        "pages/03_search.py"
-    )
+                    if dataset == "Xeno-canto":
+                        if "image" in formato or ".png" in url.lower() or ".jpg" in url.lower():
+                            continue
+                        elif "audio" in formato or ".mp3" in url.lower() or ".wav" in url.lower():
+                            st.audio(url)
+                            
