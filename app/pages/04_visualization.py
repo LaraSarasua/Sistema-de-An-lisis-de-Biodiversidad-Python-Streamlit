@@ -28,4 +28,5 @@ with tab2:
     date.records_per_year(df)
 
 with tab3:
+    st.subheader("Distribución de registros por nivel taxonómico")
     taxonomy.taxonomy_distribution(df)
