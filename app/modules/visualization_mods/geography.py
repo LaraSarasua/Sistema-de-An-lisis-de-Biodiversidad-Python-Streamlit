@@ -59,7 +59,7 @@ def geographic_stats(df):
                         selected_column: translated_name,
                         "count": "Número de registros" 
                     },
-                    color_discrete_sequence=["#EDC100"],
+                    color_discrete_sequence=["#00C4B6"],
                 )
 
                 fig.update_layout(

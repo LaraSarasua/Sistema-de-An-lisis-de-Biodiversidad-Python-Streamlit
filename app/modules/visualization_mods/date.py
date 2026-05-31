@@ -28,7 +28,7 @@ def records_per_year(df):
             y="Cantidad de Registros",
             title="Evolución temporal",
             markers=True,
-            color_discrete_sequence=["#FF9900"],
+            color_discrete_sequence=["#64FCBD"],
         )
         
         fig.update_layout(
@@ -47,7 +47,7 @@ def records_per_year(df):
         st.plotly_chart(fig, width="stretch")
         
         if excluded_records > 0:
-            st.info(f"Se excluyeron **{excluded_records}** registros por tener fechas nulas o en formato inconsistente.")
+            st.info(f"Se excluyeron **{excluded_records}** registros por tener fechas nulas o formato inconsistente.")
     
     else:
         st.warning("No hay datos para graficar.")
