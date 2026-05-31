@@ -1,5 +1,7 @@
 import sys
 from pathlib import Path
+
+
 module_path = (Path(__file__).resolve().parent.parent.parent / "src")
 
 processed_path = module_path/"processed_datasets"
@@ -11,6 +13,7 @@ import streamlit as st
 import insertion 
 from utilstreamlit import generate_dataframe
 from utils import get_path_delim
+import modifications
 
 dataset_fields = {
     "Iadiza" : insertion.list_iadiza,
@@ -69,3 +72,40 @@ if st.session_state.mostrar_formulario:
             st.error(
                 "Error. El registro contiene datos invalidos."
             )
+
+st.header("Buscar registro")
+
+df = generate_dataframe(dataset_name)
+
+search_column = st.selectbox(
+    "Campo identificador",
+    df.columns
+)
+
+search_value = st.text_input(
+    "Valor a buscar"
+)
+
+if st.button("Buscar registro"):
+
+    filters = {
+        search_column: search_value
+    }
+
+    results = modifications.search_records(
+        df,
+        filters
+    )
+
+    if len(results) == 0:
+        st.error(
+            "No se encontró ningun registro."
+        )
+    else:
+        st.success(
+            f"Se encontraron {len(results)} registros."
+        )
+
+        st.session_state["search_results"] = results
+
+        st.dataframe(results)
