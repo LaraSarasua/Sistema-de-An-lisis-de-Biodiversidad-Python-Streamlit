@@ -117,35 +117,33 @@ def ret_columns_with_none(route, delim, enc):
             
     return columns_with_none
 
-def ret_missing_data_perc(route, delim, enc):
+# Modificada para que funcione en streamlit con pandas.
+def ret_missing_data_perc(df):
     """
-    Calculates the percentage of missing or empty values for each column in a delimited file, excluding "N/A".
+    Calculates the percentage of missing or empty values for each column in a DataFrame.
+    It considers standard null values, empty strings (""), and literal "N/A" strings.
 
     Args:
-        route (str): Path to the file.
-        delim (str): Delimiter used to separate values in the file.
-        enc (str): Encoding of the file.
+        df (pandas.DataFrame): The DataFrame to be analyzed.
 
     Returns:
         dict[str, str]: Dictionary where keys are column names and values are the
         percentage of missing or empty values in each column.
     """
-
-    with open(route,encoding=enc) as file:
-        reader = csv.reader(file,delimiter=delim)
-        header = next(reader)
-        dic = {col : 0 for col in header}
-        rec_count = ret_record_count(route,delim,enc)
-        for record in reader:
-            for i,value in enumerate(record):
-                if value.strip() == "" or value == "N/A":
-                    dic[header[i]] += 1
-        for col in dic:
-            perc = round(dic[col] / rec_count * 100,2)
-            perc = f'{str(perc)}%'
-            dic[col] = perc
-
-    return dic
+    result_dict = {}
+    rec_count = len(df) 
+    
+    if rec_count == 0:  
+        return result_dict
+        
+    for col in df.columns:
+        missing_count = df[col].isna().sum() + (df[col] == "").sum() + (df[col] == "N/A").sum()
+        
+        perc = round((missing_count / rec_count) * 100, 2)
+        
+        result_dict[col] = f'{perc}%'
+        
+    return result_dict
             
 def ret_distinct_values_count(route, delim, enc, column_name):
     """
