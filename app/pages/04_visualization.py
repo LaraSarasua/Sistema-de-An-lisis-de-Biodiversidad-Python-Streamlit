@@ -10,7 +10,7 @@ from utilstreamlit import generate_dataframe
 
 from modules.visualization_mods import geography
 from modules.visualization_mods import date
-
+from modules.visualization_mods import taxonomy
 
 st.title("Visualización")
 
@@ -26,3 +26,6 @@ with tab1:
 with tab2:
     st.subheader("Distribución de registros por año")
     date.records_per_year(df)
+
+with tab3:
+    taxonomy.taxonomy_distribution(df)

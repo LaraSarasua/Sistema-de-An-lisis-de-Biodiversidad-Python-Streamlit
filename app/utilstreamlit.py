@@ -29,6 +29,8 @@ TRANSLATIONS = {
     "longitudeDecimal": "Longitud",
     "kingdom": "Reino",
     "family": "Familia",
+    "class": "Clase",
+    "order": "Orden",
     "sex": "Sexo",
     "references": "Referencias",
     "license": "Licencia"

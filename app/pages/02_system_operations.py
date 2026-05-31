@@ -44,7 +44,7 @@ with c1:
         st.session_state["page"]-=1
         st.rerun()
 with c2:
-     st.write(f"Pagina {st.session_state['page']+1}de {total_page}")
+     st.write(f"Pagina {st.session_state['page']+1} de {total_page}")
 with c3:        
      if st.button("➡️")and st.session_state["page"]<total_page-1:
         st.session_state["page"]+=1
