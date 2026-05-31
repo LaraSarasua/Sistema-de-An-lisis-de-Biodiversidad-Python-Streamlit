@@ -446,11 +446,14 @@ def all_longitude_validations(filePath, delim, encod):
 
 def coords_validation(row, col_decimal_latitude,col_decimal_longitude):
     lat, lon = row[col_decimal_latitude], row[col_decimal_longitude]
-    if pd.isna(lat) or pd.isna(lon): return False
+    if pd.isna(lat) or pd.isna(lon) or str(lat).strip() == "" or str(lon).strip() == "": 
+        return False 
     try:
-        return not (-90 <= float(lat) <= 90 and -180 <= float(lon) <= 180)
+        lat_float = float(str(lat).replace(",", "."))
+        lon_float = float(str(lon).replace(",", "."))
+        return (-90.0 <= lat_float <= 90.0) and (-180.0 <= lon_float <= 180.0)
     except ValueError:
-        return True
+        return False
 
 def coordinateuncertaintyinmeters_validation_pandas(x):
     if pd.isna(x) or str(x).strip() == "": 
