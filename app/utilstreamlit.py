@@ -133,7 +133,7 @@ list_date_keys = ["modified"]
 def get_popup_info(row):
     # taxonómica de la especie observada, lugar y fecha de la observación
     info = "Información de la observación:\n"
-    for key in row.index:
+    for key in row.items():
         if key in list_taxonomic_keys:
             info += f"{row[key]} \n"
         if key in list_location_keys:
