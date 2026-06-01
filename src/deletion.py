@@ -109,6 +109,8 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
     input_path = Path(input_path)
 
     try:
+        if not input_path.exists():
+            raise FileNotFoundError("Input dataset not found.")
         
         temp_path = input_path.with_suffix(".tmp")
 
