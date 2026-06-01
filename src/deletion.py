@@ -1,13 +1,12 @@
 import csv
+import os
 import reading
 import register
 from pathlib import Path
-from utils import generate_output_name
 from utils import return_operation
 from reading import *
 import pandas as pd
 import numpy as np
-from pathlib import Path
 
 import validation
 
@@ -36,16 +35,12 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
         if not input_path.exists():
             raise FileNotFoundError("Input dataset not found.")
 
-        new_name = generate_output_name(input_path)
-
-        BASE_DIR = Path(__file__).resolve().parent.parent
-        output_path = BASE_DIR / "processed_datasets"
-        output_path.mkdir(parents=True, exist_ok=True)
+        temp_path = input_path.with_suffix(".tmp")
 
         deleted = 0
 
         with open(input_path, encoding=encoding) as infile, \
-             open(output_path / new_name, "w", encoding=encoding, newline="") as outfile:
+             open(temp_path, "w", encoding=encoding, newline="") as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
@@ -68,12 +63,17 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
 
         if deleted == 0:
             print(" No se han eliminado registros debido al ID inexistente: ", id_value)
+            os.remove(temp_path)
         else:
+            os.replace(temp_path, input_path)
             print("Se elimino el registro con exito.")
 
         return deleted
 
     except Exception:
+        if temp_path.exists():
+            os.remove(temp_path)
+
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
@@ -109,19 +109,13 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
     input_path = Path(input_path)
 
     try:
-        if not input_path.exists():
-            raise FileNotFoundError("Input dataset not found.")
-
-        new_name = generate_output_name(input_path)
-
-        BASE_DIR = Path(__file__).resolve().parent.parent
-        output_path = BASE_DIR / "processed_datasets"
-        output_path.mkdir(parents=True, exist_ok=True)
+        
+        temp_path = input_path.with_suffix(".tmp")
 
         deleted = 0
 
         with open(input_path, encoding=encoding) as infile, \
-             open(output_path / new_name, "w", encoding=encoding, newline="") as outfile:
+             open(temp_path, "w", encoding=encoding, newline="") as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
@@ -146,12 +140,16 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
 
         if deleted == 0:
             print("No se eliminaron registros.")
+            os.remove(temp_path)
         else:
             print("Se eliminaron los registros con los valores ingresados.")
+            os.replace(temp_path, input_path)
 
         return deleted
 
     except Exception:
+        if temp_path.exists():
+            os.remove(temp_path)
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
@@ -200,19 +198,12 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
     input_path = Path(input_path)
 
     try:
-        if not input_path.exists():
-            raise FileNotFoundError("Input dataset not found.")
-
-        BASE_DIR = Path(__file__).resolve().parent.parent
-        output_path = BASE_DIR / "processed_datasets"
-        output_path.mkdir(parents=True, exist_ok=True)
-
-        new_name = generate_output_name(input_path)
+        temp_path = input_path.with_suffix(".tmp")
 
         deleted = 0
 
         with open(input_path, encoding=encoding) as infile, \
-             open(output_path / new_name, "w", encoding=encoding, newline="") as outfile:
+             open(temp_path, "w", encoding=encoding, newline="") as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
@@ -262,9 +253,17 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
         record = return_operation(input_path, "DELETE", cant = deleted)
         register.register_operation(record)
         
+        if deleted > 0:
+            os.replace(temp_path, input_path)
+        else:
+            os.remove(temp_path)
+
         return deleted
 
     except Exception:
+        if temp_path.exists():
+            os.remove(temp_path)
+
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
@@ -312,10 +311,7 @@ def sanitize_dataset(input_path, delimiter, encoding):
         if not input_path.exists():
             raise FileNotFoundError("Input dataset not found.")
 
-        new_name = generate_output_name(input_path)
-        BASE_DIR = Path(__file__).resolve().parent.parent
-        output_path = BASE_DIR / "processed_datasets"
-        output_path.mkdir(parents=True, exist_ok=True)
+        temp_path = input_path.with_suffix(".tmp")
 
         total = 0
         deleted = 0
@@ -329,7 +325,7 @@ def sanitize_dataset(input_path, delimiter, encoding):
         }
 
         with open(input_path, encoding=encoding) as infile, \
-             open(output_path / new_name, "w", encoding=encoding, newline="") as outfile:
+             open(temp_path, "w", encoding=encoding, newline="") as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
@@ -404,28 +400,29 @@ def sanitize_dataset(input_path, delimiter, encoding):
         record = return_operation(input_path, "DELETE", cant = deleted)
         register.register_operation(record)    
 
+        os.replace(temp_path, input_path)
+
         return report
 
     except Exception:
+        if temp_path.exists():
+            os.remove(temp_path)
+
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
 
 
 
-def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', limit=None):
+def sanitize_dataset_pandas(input_path, delim='\t', enc='utf-8', limit=None):
 
     input_path = Path(input_path)
+    temp_path = input_path.with_suffix(".temp")
     
     try:
         if not input_path.exists():
             raise FileNotFoundError(f"Input dataset not found: {input_path}")
 
- 
-        BASE_DIR = Path(__file__).resolve().parent.parent
-        output_path = BASE_DIR / "processed_datasets"
-        output_path.mkdir(parents=True, exist_ok=True)
-        
         df = pd.read_csv(input_path, delimiter=delim, encoding=enc, low_memory=False,nrows=limit)
         columns_list = df.columns.to_list()
         total_initial = len(df)
@@ -491,8 +488,9 @@ def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', li
         deleted_duplicates = total_initial - total_final
 
         # Salida
-        output_file = output_path / output_name
-        df.to_csv(output_file, index=False, encoding='utf-8')
+        df.to_csv(temp_path, index=False, encoding='utf-8', sep=delim)
+
+        os.replace(temp_path, input_path)
 
         # Estadisticas
         report = {
@@ -515,5 +513,9 @@ def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', li
         return report
 
     except Exception as e:
+
+        if temp_path.exists():
+            os.remove(temp_path)
+
         print(f"Error procesando {input_path}: {e}")
         return None
