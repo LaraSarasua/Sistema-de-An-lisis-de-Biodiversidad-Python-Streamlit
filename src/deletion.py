@@ -30,12 +30,12 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
     """
         
     input_path = Path(input_path)
-
+    temp_path = input_path.with_suffix(".tmp")
+    
     try:
         if not input_path.exists():
             raise FileNotFoundError("Input dataset not found.")
 
-        temp_path = input_path.with_suffix(".tmp")
 
         deleted = 0
 
@@ -70,12 +70,14 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
 
         return deleted
 
-    except Exception:
+    except Exception as e:
         if temp_path.exists():
             os.remove(temp_path)
 
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
+        
+        raise e
 
 #FUNCION 6b
 
@@ -414,17 +416,19 @@ def sanitize_dataset(input_path, delimiter, encoding):
         register.register_operation(record)
 
 
-
-
-def sanitize_dataset_pandas(input_path, delim='\t', enc='utf-8', limit=None):
+def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', limit=None):
 
     input_path = Path(input_path)
-    temp_path = input_path.with_suffix(".temp")
     
     try:
         if not input_path.exists():
             raise FileNotFoundError(f"Input dataset not found: {input_path}")
 
+ 
+        BASE_DIR = Path(__file__).resolve().parent.parent
+        output_path = BASE_DIR / "processed_datasets"
+        output_path.mkdir(parents=True, exist_ok=True)
+        
         df = pd.read_csv(input_path, delimiter=delim, encoding=enc, low_memory=False,nrows=limit)
         columns_list = df.columns.to_list()
         total_initial = len(df)
@@ -445,7 +449,7 @@ def sanitize_dataset_pandas(input_path, delim='\t', enc='utf-8', limit=None):
         for date_col in possible_date_cols:
             if date_col in df.columns:
                 
-                mask_date = ~(df[date_col].apply(validation.check_invalid_date))
+                mask_date = df[date_col].apply(validation.check_invalid_date)
 
                 #print(mask_date)
                 
@@ -490,9 +494,8 @@ def sanitize_dataset_pandas(input_path, delim='\t', enc='utf-8', limit=None):
         deleted_duplicates = total_initial - total_final
 
         # Salida
-        df.to_csv(temp_path, index=False, encoding='utf-8', sep=delim)
-
-        os.replace(temp_path, input_path)
+        output_file = output_path / output_name
+        df.to_csv(output_file, index=False, encoding='utf-8')
 
         # Estadisticas
         report = {
@@ -514,10 +517,7 @@ def sanitize_dataset_pandas(input_path, delim='\t', enc='utf-8', limit=None):
 
         return report
 
+
     except Exception as e:
-
-        if temp_path.exists():
-            os.remove(temp_path)
-
         print(f"Error procesando {input_path}: {e}")
         return None
