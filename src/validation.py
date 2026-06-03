@@ -127,7 +127,7 @@ def exist_decimalLatitude_decimalLongitude (record , latPos, lonPos):
 
 
 
-def check_invalid_date(date_val):
+def is_valid_date(date_val):
     if pd.isna(date_val) or str(date_val).strip() == "":
         return False
         

@@ -416,7 +416,7 @@ def sanitize_dataset(input_path, delimiter, encoding):
         register.register_operation(record)
 
 
-def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', limit=None):
+def sanitize_dataset_pandas(input_path, output_name, delim, enc, limit=None):
 
     input_path = Path(input_path)
     
@@ -449,7 +449,7 @@ def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', li
         for date_col in possible_date_cols:
             if date_col in df.columns:
                 
-                mask_date = df[date_col].apply(validation.check_invalid_date)
+                mask_date = ~df[date_col].apply(validation.is_valid_date)
 
                 #print(mask_date)
                 
@@ -469,7 +469,7 @@ def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', li
 
         if col_decimal_longitude in df.columns and col_decimal_latitude in df.columns:
             
-            mask_coords = df.apply(
+            mask_coords = ~df.apply(
                 lambda row: validation.coords_validation(
                     row, 
                     col_decimal_latitude=col_decimal_latitude, 
@@ -484,7 +484,7 @@ def sanitize_dataset_pandas(input_path, output_name, delim='\t', enc='utf-8', li
 
         # Incertidumbre
         if 'coordinateUncertaintyInMeters' in df.columns:
-            mask_uncert = df['coordinateUncertaintyInMeters'].apply(validation.coordinateuncertaintyinmeters_validation_pandas)
+            mask_uncert = ~df['coordinateUncertaintyInMeters'].apply(validation.coordinateuncertaintyinmeters_validation_pandas)
             reasons["invalid_uncertainty_nulled"] = mask_uncert.sum()
             df.loc[mask_uncert, 'coordinateUncertaintyInMeters'] = np.nan
 

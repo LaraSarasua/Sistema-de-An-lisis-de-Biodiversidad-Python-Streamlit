@@ -98,9 +98,9 @@ def comparative_info(df):
 
 
     if "modified" in columns:
-        prfv = (df["modified"].apply(lambda x: validation.check_invalid_date(x)))
+        prfv = (df["modified"].apply(lambda x: validation.is_valid_date(x)))
     elif "eventDate" in columns:
-        prfv = (df["eventDate"].apply(lambda x: validation.check_invalid_date(x)))
+        prfv = (df["eventDate"].apply(lambda x: validation.is_valid_date(x)))
 
 
     prfv = (prfv.sum() * 100) / len(df)
