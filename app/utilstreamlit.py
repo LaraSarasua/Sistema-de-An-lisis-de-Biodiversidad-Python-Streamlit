@@ -7,7 +7,7 @@ import sys
 
 ruta_base = Path(__file__).parent.parent
 sys.path.append(str(ruta_base/"src"))
-log_path = ruta_base / "logs" / "operations.log"
+log_path = ruta_base / "logs" / "operations.log.txt"
 
 import utils
 header = ["Fecha", "Dataset", "Operación", "Cantidad", "Estado"]
@@ -68,6 +68,13 @@ TRANSLATIONS = {
 
 
 def select_dataset_sidebar():
+
+    """
+Creates a sidebar radio button to select the active dataset.
+
+The selected dataset is stored in Streamlit session state
+under the key "current_dataset".
+"""
 
     names_datasets = [
         "Iadiza",
