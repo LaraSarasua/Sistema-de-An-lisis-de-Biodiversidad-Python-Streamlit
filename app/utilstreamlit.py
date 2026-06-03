@@ -158,16 +158,15 @@ def clean_and_count_countries(df):
 
 list_taxonomic_keys = ["kingdom", "family", "scientificName"]
 list_location_keys = ["locality", "stateProvince", "country", "countryCode"]
-list_date_keys = ["modified"]
 
 def get_popup_info(row):
     # taxonómica de la especie observada, lugar y fecha de la observación
     info = "Información de la observación:\n"
-    for key in row.items():
+    for key, data in row.items():
         if key in list_taxonomic_keys:
-            info += f"{row[key]} \n"
+            info += f"{data} \n"
         if key in list_location_keys:
-            info += f"{row[key]} \n"
-        if key in list_date_keys:
-            info += f"{row[key]} \n"
+            info += f"{data} \n"
+        if key in "modified":
+            info += f"{data} \n"
     return info
