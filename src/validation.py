@@ -266,7 +266,7 @@ def records_with_invalid_dates(filePath, delim, encod):
         reader = csv.DictReader(file, delimiter=delim)
         for record in reader:
             date = record["eventDate"]
-            if not check_invalid_date(date):
+            if not is_valid_date(date):
                 invalid_dates.append(record)
     return invalid_dates
 
