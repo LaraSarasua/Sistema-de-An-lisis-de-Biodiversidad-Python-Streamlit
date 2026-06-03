@@ -222,31 +222,7 @@ Returns:
 
 
 
-@st.cache_data 
-def generate_dataframe(name_dataset, use_raw = False):
-    """
-    Generates a pandas DataFrame from the selected dataset.
-
-    Args:
-        name_dataset (str): Dataset selected by the user.
-        use_raw (bool): Whether to load the raw or processed dataset.
-
-    Returns:
-        DataFrame | None: Generated DataFrame if the dataset
-        exists, otherwise None.
-    """
-
-    route,delim=get_path_delim(name_dataset, use_raw=use_raw)
-
-    ##en caso de no existir el procesado usa el dataset original
-    
-    if route == None:
-          route,delim=get_path_delim(name_dataset, use_raw=True)
-          
-    
-    df = pd.read_csv(route,encoding="utf-8",delimiter=delim, low_memory=False)
-        
-    return df    
+  
 
 def clean_name(route):
     clean = str(route).lower()
