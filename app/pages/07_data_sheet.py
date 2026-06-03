@@ -173,4 +173,8 @@ with col_ficha:
                             continue
                         elif "audio" in formato or ".mp3" in url.lower() or ".wav" in url.lower():
                             st.audio(url)
-                            
+                    if dataset == "Inaturalist":
+                        st.image(
+                            url,
+                            use_container_width=True
+                        )                            

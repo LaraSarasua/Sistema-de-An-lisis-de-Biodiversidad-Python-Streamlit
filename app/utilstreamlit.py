@@ -14,26 +14,56 @@ header = ["Fecha", "Dataset", "Operación", "Cantidad", "Estado"]
 
 TRANSLATIONS = {
     "locality": "Localidad",
-    "gbifID" : "ID",
-    "id" : "ID",
+    "gbifID": "ID",
+    "id": "ID",
     "scientificName": "Nombre Científico",
     "countryCode": "Código de País",
     "country": "País",
     "stateProvince": "Provincia",
-    "modified": "Fecha Modificación",
-    "eventDate": "Fecha Evento",
+    "modified": "Fecha de Modificación",
+    "eventDate": "Fecha del Evento",
+    "eventTime": "Hora del Evento",
     "recordedBy": "Observador",
     "decimalLatitude": "Latitud",
     "latitudeDecimal": "Latitud",
     "decimalLongitude": "Longitud",
     "longitudeDecimal": "Longitud",
     "kingdom": "Reino",
-    "family": "Familia",
+    "phylum": "Filo",
     "class": "Clase",
     "order": "Orden",
+    "family": "Familia",
+    "genus": "Género",
     "sex": "Sexo",
     "references": "Referencias",
-    "license": "Licencia"
+    "license": "Licencia",
+
+    "institutionCode": "Código de Institución",
+    "collectionCode": "Código de Colección",
+    "basisOfRecord": "Tipo de Registro",
+    "occurrenceID": "ID de Ocurrencia",
+    "catalogNumber": "Número de Catálogo",
+
+    "taxonRank": "Rango Taxonómico",
+    "identifiedBy": "Identificado por",
+    "lifeStage": "Etapa de Vida",
+    "dateIdentified": "Fecha de Identificación",
+
+    "datasetName": "Nombre del Dataset",
+    "informationWithheld": "Información Restringida",
+    "verbatimLocality": "Localidad Original",
+    "coordinateUncertaintyInMeters": "Incertidumbre de Coordenadas (m)",
+    "taxonID": "ID Taxonómico",
+    "rightsHolder": "Titular de Derechos",
+
+    "specificEpithet": "Epíteto Específico",
+    "vernacularName": "Nombre Común",
+    "higherClassification": "Clasificación Superior",
+    "geodeticDatum": "Dato Geodésico",
+    "fieldNotes": "Notas de Campo",
+    "behavior": "Comportamiento",
+    "lifestage": "Etapa de Vida",
+    "preparations": "Preparaciones"
 }
 
 
@@ -128,16 +158,15 @@ def clean_and_count_countries(df):
 
 list_taxonomic_keys = ["kingdom", "family", "scientificName"]
 list_location_keys = ["locality", "stateProvince", "country", "countryCode"]
-list_date_keys = ["modified"]
 
 def get_popup_info(row):
     # taxonómica de la especie observada, lugar y fecha de la observación
     info = "Información de la observación:\n"
-    for key in row.items():
+    for key, data in row.items():
         if key in list_taxonomic_keys:
-            info += f"{row[key]} \n"
+            info += f"{data} \n"
         if key in list_location_keys:
-            info += f"{row[key]} \n"
-        if key in list_date_keys:
-            info += f"{row[key]} \n"
+            info += f"{data} \n"
+        if key in "modified":
+            info += f"{data} \n"
     return info

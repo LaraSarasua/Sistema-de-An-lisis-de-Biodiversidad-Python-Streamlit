@@ -1,4 +1,5 @@
 import sys
+import utilstreamlit
 from pathlib import Path
 #configuracion de sys path
 module_path = Path(__file__).resolve().parent.parent.parent / "src"
@@ -78,7 +79,13 @@ with tab_insert:
             required = set(insertion.required_fields)
 
             for field in fields:
-                label = f"{field} *" if field in required else field
+
+                translated_field = utilstreamlit.TRANSLATIONS.get(field, field)
+                label = (
+                    f"{translated_field}*"
+                    if field in required
+                    else translated_field
+                )
                 record[field] = st.text_input(label, key=f"insert_{field}")
 
             st.caption("Los campos marcados con * son obligatorios!.")
@@ -92,13 +99,13 @@ with tab_insert:
 
             for field in insertion.required_fields:
                 if field in record and str(record.get(field, "")).strip() == "":
-                    errors.append(f"El campo **{field}** es obligatorio y está vacío.")
+                    errors.append(f"El campo **{translated_field}** es obligatorio y está vacío.")
 
             for field in insertion.date_fields:
                 value = str(record.get(field, "")).strip()
                 if value and not validation.date_validation(value):
                     errors.append(
-                        f"El campo **{field}** tiene un formato de fecha inválido: `{value}`."
+                        f"El campo **{translated_field}** tiene un formato de fecha inválido: `{value}`."
                     )
 
             if "countryCode" in record:
@@ -159,8 +166,13 @@ with tab_update:
     # 4B busqueda por identificador
     id_column = df.columns[0]  #0 pq es la primera columna del dataset(id)
 
+    translated_id = utilstreamlit.TRANSLATIONS.get(
+        id_column,
+        id_column
+    )
+
     search_value = st.text_input(
-        f"Ingresa el valor del identificador ({id_column})",
+        f"Ingresa el valor del identificador ({translated_id})",
         key="update_search_value",
     )
 
@@ -198,8 +210,15 @@ with tab_update:
             updates = {}
 
             for key, value in record.items():
+
+                translated_key = utilstreamlit.TRANSLATIONS.get(
+                    key,
+                    key
+                )
+
                 new_value = st.text_input(
-                    key, value=str(value) if value is not None else ""
+                    translated_key, 
+                    value=str(value) if value is not None else ""
                 )
                 # Solo registrar campos que realmente cambiaron
                 if str(value) != str(new_value):
@@ -235,9 +254,14 @@ with tab_update:
                     resumen_data = []
                     for campo, nuevo_valor in updates.items():
                         valor_anterior = str(record.get(campo, ""))
+
+                        translated_field = utilstreamlit.TRANSLATIONS.get(
+                            campo,
+                            campo
+                        )
                         resumen_data.append(
                             {
-                                "Campo": campo,
+                                "Campo": translated_field,
                                 "Valor anterior": valor_anterior,
                                 "Nuevo valor": str(nuevo_valor),
                             }
@@ -272,7 +296,7 @@ with tab_delete:
         id_col_del = st.selectbox(
             "Columna identificadora",
             df.columns,
-            key="delete_id_column",
+            format_func=lambda col: utilstreamlit.TRANSLATIONS.get(col, col)
         )
 
         id_value_del = st.text_input("Valor del ID", key="delete_id_value")
@@ -316,7 +340,7 @@ with tab_delete:
         column_val = st.selectbox(
             "Columna",
             df.columns,
-            key="delete_values_column",
+            format_func=lambda col : utilstreamlit.TRANSLATIONS.get(col, col)
         )
 
         values_input = st.text_area(
@@ -367,7 +391,7 @@ with tab_delete:
         column_cond = st.selectbox(
             "Columna",
             df.columns,
-            key="condition_column",
+            format_func=lambda col : utilstreamlit.TRANSLATIONS.get(col, col)
         )
 
         operator = st.selectbox(
