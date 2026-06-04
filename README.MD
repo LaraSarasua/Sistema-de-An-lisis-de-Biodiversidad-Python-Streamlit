@@ -59,10 +59,14 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 │   ├── utils.py
 │   └── validation.py
 ├── notebooks/               # Jupyter Notebooks para pruebas
+│   └── crear_proccesed.ipynb
 ├── logs/                    # Archivos de log
 │   └── operations.log
 ├── app/                     # Aplicación Streamlit
 │   ├── app.py
+│   ├── utilstreamlit.py
+│   ├── modules/
+│   ├── .streamlit/
 │   └── pages/
 │       ├── 01_main.py
 │       ├── 02_system_operations.py
@@ -83,6 +87,7 @@ Esto facilita el intercambio, análisis e integración de datos biológicos prov
 
 * Python 3.13
 * pip
+* Tener a mano los [datasets](https://archivos.linti.unlp.edu.ar/index.php/s/rPG30E5wUwy6Xbo) a procesar. 
 
 ---
 
@@ -141,7 +146,11 @@ Luego abrir los archivos dentro de la carpeta `notebooks/`.
 
 ### 🌐 Aplicación Streamlit (Primera parte, ejercicio 8 y totalidad de la Segunda parte)
 
-Desde la carpeta raíz del proyecto ejecutar:
+Para la segunda parte utilizaremos los datasets procesados, donde se eliminarán las columnas completamentes nulas, registros duplicados y se convertirá a NaN los datos inválidos para las columnas fecha, código de país e incertidumbre.
+
+Para esto abrir jupyter notebook y ejecutar el notebook que se encuentra en notebooks/crear_proccesed.ipynb
+
+Luego, desde la carpeta raíz del proyecto ejecutar:
 
 ```bash
 streamlit run app/app.py
@@ -198,26 +207,31 @@ Esto abrirá la aplicación en el navegador.
 
 ## Segunda parte
 
-### Ejercicio 1 
+### ✔️ Ejercicio 1 
 
 * Carga y selección de datasets
 
-### Ejercicio 2 
+### ✔️ Ejercicio 2 
 
 * Página de búsqueda
   * Implementación de búsqueda por texto libre.
   * Filtros combinables:
   * Tabla interactiva con varias características.
   * Resumen estadístico.
+* Las columnas relevantes son: id, nombre científico, código de país/país, fecha, provincia, observador, reino, familia, sexo, referencias, licencia, latitud y longitud. La justificación para la elección de estas columnas son las siguientes:
+  * id : La clave primaria
+  * nombre cientifico, codigo de país/pais, fecha, provincia/"" y observador : Son las columnas que el usuario puede ingresar o seleccionar un valor para filtrar
+  * observador, reino, familia, sexo, referencias, latitud/"" y longitud/"": Estas columnas tienen información directa sobre la especie a buscar 
+  * licencia : la licencia sujeta a la especie, importante para su distribución 
 
-###  Ejercicio 3 
+### ✔️ Ejercicio 3 
 
 * Página de visualización
   * Gráficos estadísticos 
   * Visualizaciones implementadas
   * Tabla comparativa entre datasets
 
-### Ejercicio 4 
+### ✔️ Ejercicio 4 
 
 * Gestión de registros
   * Formularios para:
@@ -227,14 +241,14 @@ Esto abrirá la aplicación en el navegador.
 * Validaciones
 * Filtros avanzados sobre logs
 
-### Ejercicio 5 
+### ✔️ Ejercicio 5 
 
 * Exploración de datasets
   * Visualización general de datasets disponibles.
   * Comparación global entre datasets.
   * Visualización de documentación Markdown desde documentation/.
 
-### Ejercicio 6 
+### ✔️ Ejercicio 6 
 
 * Página de ficha de datos
   * Mapa interactivo utilizando folium.
