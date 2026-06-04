@@ -1,5 +1,6 @@
 import streamlit as st
 from pathlib import Path
+import pandas as pd
 import utils
 import validation
 import utilstreamlit
@@ -13,9 +14,9 @@ raw_paths = utils.get_all_raw_paths()
 st.header("informacion general de los datasets")
 
 
-df_iadiza = utilstreamlit.generate_dataframe("Iadiza")
-df_inaturalist = utilstreamlit.generate_dataframe("Inaturalist")
-df_xeno = utilstreamlit.generate_dataframe("Xeno-canto")
+df_iadiza = pd.read_csv(raw_paths["Iadiza"], encoding="utf-8", delimiter="\t", low_memory=False)
+df_inaturalist = pd.read_csv(raw_paths["Inaturalist"], encoding="utf-8", delimiter="\t", low_memory=False)
+df_xeno = pd.read_csv(raw_paths["Xeno-canto"], encoding="utf-8", delimiter="\t", low_memory=False)
 
 ## tabla correspondiente al punto A
 
@@ -147,7 +148,10 @@ def comparative_info(df):
 
     prfv = (prfv.sum() * 100) / len(df)
 
-    pccp = len(df.isnull()) / (len(df) * len(df.columns)) * 100
+    total_cells = df.count().sum()
+    possible_cells = df.size 
+    
+    pccp = round((total_cells / possible_cells) * 100, 2)
 
 
     return prcv, prfv, pccp
