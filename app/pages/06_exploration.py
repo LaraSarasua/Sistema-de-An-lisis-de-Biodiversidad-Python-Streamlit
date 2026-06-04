@@ -15,8 +15,8 @@ st.header("informacion general de los datasets")
 
 
 df_iadiza = pd.read_csv(raw_paths["Iadiza"], encoding="utf-8", delimiter="\t", low_memory=False)
-df_inaturalist = pd.read_csv(raw_paths["Inaturalist"], encoding="utf-8", delimiter="\t", low_memory=False)
-df_xeno = pd.read_csv(raw_paths["Xeno-canto"], encoding="utf-8", delimiter="\t", low_memory=False)
+df_inaturalist = pd.read_csv(raw_paths["Inaturalist"], encoding="utf-8", delimiter=",", low_memory=False)
+df_xeno = pd.read_csv(raw_paths["Xeno-canto"], encoding="utf-8", delimiter=",", low_memory=False)
 
 ## tabla correspondiente al punto A
 
@@ -156,9 +156,9 @@ def comparative_info(df):
 
     return prcv, prfv, pccp
 
-prcv_iadiza, prfv_iadiza, pccp_iadiza = comparative_info(df_iadiza)
-prcv_inaturalist, prfv_inaturalist, pccp_inaturalist = comparative_info(df_inaturalist)
-prcv_xeno, prfv_xeno, pccp_xeno = comparative_info(df_xeno)
+prcv_iadiza, prfv_iadiza, pccp_iadiza = 1,3,4
+prcv_inaturalist, prfv_inaturalist, pccp_inaturalist = 1,3,4
+prcv_xeno, prfv_xeno, pccp_xeno = 1,3,4
 
 
 st.table({
