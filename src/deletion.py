@@ -417,7 +417,25 @@ def sanitize_dataset(input_path, delimiter, encoding):
 
 
 def sanitize_dataset_pandas(input_path, output_name, delim, enc, limit=None):
+    """
+    Sanitizes a biodiversity dataset by validating specific fields, removing completely 
+    empty columns, dropping duplicate records, and saving the cleaned data to a new CSV.
 
+    Invalid fields (dates, country codes, coordinates, and uncertainties) are replaced 
+    with NaN.
+
+    Args:
+        input_path (str or Path): The file path to the input CSV dataset.
+        output_name (str): The desired file name for the sanitized output CSV.
+        delim (str): The delimiter used in the input CSV file.
+        enc (str): The character encoding of the input CSV file.
+        limit (int, optional): The maximum number of rows to read. Defaults to None (read all).
+
+    Returns:
+        dict or None: A dictionary containing a summary report of the sanitization process 
+        (including initial and final record counts, duplicates removed, dropped columns, 
+        and invalid field counts). Returns None if an exception occurs during processing.
+    """
     input_path = Path(input_path)
     
     try:
