@@ -17,6 +17,15 @@ import modifications
 import utils
 
 def clean_inputs_dataframe():
+    """
+    Clears search results and input widget values stored in Streamlit's session state.
+
+    Removes the "search_resu" entry if it exists and deletes the predefined
+    input-related keys from `st.session_state` to reset the search form.
+
+    Returns:
+        None
+    """
     if "search_resu" in st.session_state:
         del st.session_state["search_resu"]
 
@@ -42,9 +51,6 @@ if st.session_state["previous_dataset"] != dataset_name:
         del st.session_state["search_resu"]
     
     st.session_state["previous_dataset"] = dataset_name
-
-df_full = utilstreamlit.generate_dataframe(dataset_name)
-columns_list = df_full.columns.to_list()
 
 
 df_full = utilstreamlit.generate_dataframe(dataset_name)
@@ -167,8 +173,9 @@ st.divider()
 
 if "search_resu" in st.session_state:
     df_resu = st.session_state["search_resu"]
+    st.markdown(f"### Registros encontrados: `{len(df_resu)}`")
     with st.expander("Estadísticas",expanded=False):
-        st.markdown(f"### Registros encontrados: `{len(df_resu)}`")
+        
 
         st.subheader("Estadisticas de la búsqueda")
         #Validacion de que la columna exista y variables no nulas

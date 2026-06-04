@@ -22,6 +22,23 @@ dataset = st.session_state["current_dataset"]
 
 @st.cache_data
 def load_multimedia(route, delim, column_id):
+    """
+    Loads a multimedia dataset from a CSV file and converts the specified
+    identifier column to string type.
+
+    The loaded DataFrame is cached using Streamlit to avoid reloading the file
+    on subsequent calls with the same arguments.
+
+    Args:
+        route (str): Path to the CSV file.
+        delim (str): Delimiter used in the file.
+        column_id (str): Name of the column containing record identifiers.
+
+    Returns:
+        pandas.DataFrame: The loaded dataset with the identifier column
+        converted to strings. Returns an empty DataFrame if the file is not
+        found.
+    """
     try:
         df = pd.read_csv(route, sep=delim)
         df[column_id] = df[column_id].astype(str)
@@ -50,6 +67,17 @@ else:
     st.stop()
 
 def selected_column(df):
+    """
+    Displays a Streamlit select box that allows the user to choose a column
+    from a DataFrame.
+
+    Args:
+        df (pandas.DataFrame): DataFrame whose columns will be displayed as
+        selectable options.
+
+    Returns:
+        str: Name of the column selected by the user.
+    """
     column = st.selectbox(
         "Seleccione columna",
         df.columns
@@ -58,6 +86,20 @@ def selected_column(df):
     return column
 
 def get_color(value):
+    """
+    Returns the color associated with a given value.
+
+    If the value is present in `list_value`, the function returns the
+    corresponding color from `color_list`. If the value is not found,
+    it returns "gray".
+
+    Args:
+        value: Value for which the associated color is requested.
+
+    Returns:
+        str: Associated color name or "gray" if the value is not present
+        in `list_value`.
+    """
     if value not in list_value:
         return "gray"
 
@@ -66,6 +108,21 @@ def get_color(value):
     return color_list[index % len(color_list)]
 
 def add_marker(row):
+    """
+    Adds a marker to a Folium map using information from a dataset row.
+
+    The marker is placed at the coordinates specified by the latitude and
+    longitude columns, colored according to the value of the selected column,
+    and includes a popup with record information and a tooltip showing the
+    record identifier.
+
+    Args:
+        row (pandas.Series): Dataset row containing the data required to
+        create the marker.
+
+    Returns:
+        None
+    """
     color = get_color(row[colum])
 
     folium.Marker(

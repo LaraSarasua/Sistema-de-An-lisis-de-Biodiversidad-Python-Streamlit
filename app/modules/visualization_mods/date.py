@@ -4,6 +4,20 @@ import pandas as pd
 
 
 def records_per_year(df):
+    """
+    Displays a line chart showing the number of records per year based on
+    the values in the "eventDate" column.
+
+    Invalid, missing, or unparseable dates are excluded from the analysis.
+    If any records are excluded, the function reports the number of omitted
+    entries. The resulting chart is rendered in the Streamlit interface.
+
+    Args:
+        df (pandas.DataFrame): Dataset containing an "eventDate" column.
+
+    Returns:
+        None
+    """
     if df is None:
         st.warning("El dataset seleccionado no se encuentra.")
         return

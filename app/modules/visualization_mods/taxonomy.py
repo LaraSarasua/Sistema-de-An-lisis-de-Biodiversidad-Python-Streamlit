@@ -3,6 +3,20 @@ import plotly.express as px
 import utilstreamlit
 
 def taxonomy_distribution (df):
+    """
+    Displays the distribution of records across taxonomic categories using
+    an interactive pie chart.
+
+    The user can select among the available taxonomic levels (class, order,
+    or family). The function groups records by the selected category and
+    visualizes their relative proportions in the dataset.
+
+    Args:
+        df (pandas.DataFrame): Dataset containing taxonomic information.
+
+    Returns:
+        None
+    """
     if df is None:
         st.warning("El dataset seleccionado no se encuentra.")
         return

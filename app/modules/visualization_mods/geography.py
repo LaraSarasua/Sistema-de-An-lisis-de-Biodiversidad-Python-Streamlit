@@ -3,7 +3,20 @@ import plotly.express as px
 import utilstreamlit
 
 def geographic_stats(df):
-    
+    """
+    Displays geographic distribution statistics for a dataset.
+
+    The function allows the user to select a geographic category (such as
+    country, state/province, or locality) and visualizes the most frequent
+    values in a bar chart. Available categories depend on the columns present
+    in the dataset and the validity of the geographic information.
+
+    Args:
+        df (pandas.DataFrame): Dataset containing geographic information.
+
+    Returns:
+        None
+    """
     if df is None:
         st.warning("El dataset seleccionado no se encuentra.")
         return

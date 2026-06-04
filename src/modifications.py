@@ -136,10 +136,36 @@ def _core_update(route, delim, enc, id_record, updates_dict):
 
 
 def update_record (route, delim, enc, id_record, column_name, new_value):
+    """
+    Updates a single field in a specific record.
+
+    Args:
+        route (str): Path to the dataset file.
+        delim (str): Field delimiter used in the file.
+        enc (str): Character encoding of the file.
+        id_record (str | int): Identifier of the record to update.
+        column_name (str): Name of the column to modify.
+        new_value: New value to assign to the specified column.
+
+    Returns:
+        str: Message indicating the result of the update operation.
+    """
     changes = {column_name:new_value}
     return _core_update(route, delim, enc, id_record, changes)
 
 
 def update_multiple_records (route, delim, enc, id_record, new_values):
-    
+    """
+    Updates multiple fields in a specific record.
+
+    Args:
+        route (str): Path to the dataset file.
+        delim (str): Field delimiter used in the file.
+        enc (str): Character encoding of the file.
+        id_record (str | int): Identifier of the record to update.
+        new_values (dict): Dictionary mapping column names to their new values.
+
+    Returns:
+        str: Message indicating the result of the update operation.
+    """
     return _core_update(route, delim, enc, id_record, new_values)

@@ -6,6 +6,28 @@ import utils
 
 @st.cache_data
 def get_comparative_data(base_path):
+    """
+    Generates a comparative summary of all processed datasets found in the
+    processed_datasets directory.
+
+    For each dataset, the function calculates:
+    - Total number of records.
+    - Percentage of records with valid coordinates.
+    - Percentage of records with valid dates.
+    - Overall data completeness percentage.
+
+    The resulting metrics are returned as a DataFrame suitable for
+    comparative analysis and visualization.
+
+    Args:
+        base_path (str | pathlib.Path): Base project directory containing
+        the processed_datasets folder.
+
+    Returns:
+        pandas.DataFrame: DataFrame containing one row per dataset with the
+        calculated comparison metrics. Returns an empty DataFrame if fewer
+        than two CSV files are found.
+    """
     processed_path = Path(base_path) / "processed_datasets"
     csv_files = list(processed_path.glob("*.csv"))
     if len(csv_files) < 2:
@@ -57,6 +79,21 @@ def get_comparative_data(base_path):
     return pd.DataFrame(results)
 
 def compare_datasets(base_path):
+    """
+    Displays a comparative table of processed datasets in the Streamlit
+    interface.
+
+    The table includes metrics such as total records, percentage of valid
+    coordinates, percentage of valid dates, and overall completeness.
+    Percentage-based metrics are displayed using progress bars.
+
+    Args:
+        base_path (str | pathlib.Path): Base project directory containing
+        the processed_datasets folder.
+
+    Returns:
+        None
+    """
     df_table = get_comparative_data(base_path)
     
     if df_table.empty:

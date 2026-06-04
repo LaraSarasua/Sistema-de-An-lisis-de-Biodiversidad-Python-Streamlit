@@ -225,6 +225,18 @@ Returns:
   
 
 def clean_name(route):
+    """
+    Determines the dataset name based on the file path or filename.
+
+    The function identifies known datasets by searching for keywords in the
+    provided path and returns a standardized dataset name.
+
+    Args:
+        route (str | pathlib.Path): File path or filename to analyze.
+
+    Returns:
+        str: Dataset name ("Iadiza", "iNaturalist", or "Xeno-canto").
+    """
     clean = str(route).lower()
     
     if "iadiza" in clean:
@@ -235,6 +247,22 @@ def clean_name(route):
         return "Xeno-canto"
 
 def return_operation (route, operation, state = "", cant = 0):
+    """
+    Creates a dictionary containing information about an executed operation.
+
+    The generated record includes the current date, the dataset involved,
+    the operation name, the number of affected records, and the operation
+    status.
+
+    Args:
+        route (str | pathlib.Path): Path used to identify the dataset.
+        operation (str): Name or description of the operation performed.
+        state (str, optional): Operation status. Defaults to an empty string.
+        cant (int, optional): Number of affected records. Defaults to 0.
+
+    Returns:
+        dict: Dictionary containing the operation metadata.
+    """
     record = {
                 "fecha": register.return_date(),
                 "dataset": clean_name(route),

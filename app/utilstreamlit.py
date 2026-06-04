@@ -167,7 +167,20 @@ list_taxonomic_keys = ["kingdom", "family", "scientificName"]
 list_location_keys = ["locality", "stateProvince", "country", "countryCode"]
 
 def get_popup_info(row):
-    # taxonómica de la especie observada, lugar y fecha de la observación
+    """
+    Builds a text summary containing relevant observation information for
+    display in a map popup.
+
+    The generated text includes available taxonomic information, location
+    details, and the observation date extracted from the provided record.
+
+    Args:
+        row (pandas.Series): Dataset row containing observation data.
+
+    Returns:
+        str: Formatted string with the information to be displayed in the
+        popup.
+    """
     info = "Información de la observación:\n"
     for key, data in row.items():
         if key in list_taxonomic_keys:

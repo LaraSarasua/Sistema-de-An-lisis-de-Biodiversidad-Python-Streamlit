@@ -4,6 +4,20 @@ import altair as alt
 import reading
 
 def no_null_records(df):
+    """
+    Displays the completeness percentage of each dataset attribute in a
+    horizontal bar chart.
+
+    The completeness percentage is calculated as the proportion of non-null
+    values for each column. Results are visualized using an Altair chart,
+    allowing quick identification of attributes with missing data.
+
+    Args:
+        df (pandas.DataFrame): Dataset to analyze.
+
+    Returns:
+        None
+    """
     if df is None:
         st.warning("El dataset seleccionado no se encuentra.")
         return

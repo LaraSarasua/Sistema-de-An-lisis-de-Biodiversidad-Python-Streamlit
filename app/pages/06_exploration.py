@@ -21,6 +21,17 @@ df_xeno = utilstreamlit.generate_dataframe("Xeno-canto")
 
 #función que devuelve la cantidad de memoria por dataframe en mb
 def memory_usage_in_mb (df):
+    """
+    Calculates the memory usage of a DataFrame and returns it as a formatted
+    string in megabytes (MB).
+
+    Args:
+        df (pandas.DataFrame): DataFrame whose memory usage will be calculated.
+
+    Returns:
+        str: Memory usage of the DataFrame formatted in megabytes with
+        two decimal places (e.g., "12.34 MB").
+    """
     return f"{df.memory_usage(deep=True).sum() / (1024 ** 2):.2f} MB"
 
 
@@ -51,8 +62,22 @@ st.header("Selecciona un dataset para ver su información detallada")
 opcion = st.selectbox("",[ "Iadiza", "Inaturalist", "Xeno-canto"])
 
 def detailed_info(df):
+    """
+    Displays detailed information about a dataset in a Streamlit interface.
 
+    The function shows:
+    - The total number of records.
+    - The list of dataset columns.
+    - The percentage of missing values for each column.
 
+    Information is organized into three Streamlit columns.
+
+    Args:
+        df (pandas.DataFrame): Dataset to analyze and display.
+
+    Returns:
+        None
+    """
     col1, col2, col3 = st.columns(3)
 
     with col1:
@@ -82,7 +107,24 @@ st.divider()
 st.subheader("Tabla comparativa de los datasets")
 
 def comparative_info(df):
-    
+    """
+    Calculates comparative quality metrics for a dataset.
+
+    The function computes:
+    - Percentage of records with valid geographic coordinates.
+    - Percentage of records with valid dates.
+    - Percentage of complete cells in the dataset.
+
+    Args:
+        df (pandas.DataFrame): Dataset to analyze.
+
+    Returns:
+        tuple[float, float, float]:
+            - prcv: Percentage of records with valid coordinates.
+              Returns 0 if coordinate columns are not present.
+            - prfv: Percentage of records with valid dates.
+            - pccp: Percentage of complete cells in the dataset.
+    """
     columns = df.columns.tolist()
 
     try:

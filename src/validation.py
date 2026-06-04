@@ -445,6 +445,19 @@ def all_longitude_validations(filePath, delim, encod):
 
 
 def coords_validation(row, col_decimal_latitude,col_decimal_longitude):
+    """
+    Validates the geographic coordinates (latitude and longitude) of a dataset row.
+
+    Args:
+        row (pd.Series): A single row from a pandas DataFrame.
+        col_decimal_latitude (str): The column name containing the decimal latitude.
+        col_decimal_longitude (str): The column name containing the decimal longitude.
+
+    Returns:
+        bool: True if both coordinates are valid, non-null numbers within their respective 
+        geographic ranges (-90.0 to 90.0 for latitude, -180.0 to 180.0 for longitude). 
+        False otherwise.
+    """
     lat, lon = row[col_decimal_latitude], row[col_decimal_longitude]
     if pd.isna(lat) or pd.isna(lon) or str(lat).strip() == "" or str(lon).strip() == "": 
         return False 
@@ -456,6 +469,16 @@ def coords_validation(row, col_decimal_latitude,col_decimal_longitude):
         return False
 
 def coordinateuncertaintyinmeters_validation_pandas(x):
+    """
+    Validates the coordinate uncertainty value to ensure it is not missing or blank.
+
+    Args:
+        x (str, float, or int): The value of the coordinate uncertainty from the dataset.
+
+    Returns:
+        bool: True if the value is present and not an empty string. False if the value 
+        is null (NaN) or consists only of empty space.
+    """
     if pd.isna(x) or str(x).strip() == "": 
         return False
     else:

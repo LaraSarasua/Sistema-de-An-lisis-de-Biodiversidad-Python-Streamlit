@@ -5,6 +5,15 @@ base_route = Path(__file__).resolve().parent.parent
 arch_route = base_route / "logs"/ "operations.log"
 
 def return_date():
+    """
+    Returns the current date and time as a formatted string.
+
+    The date is formatted using the pattern "YYYY-MM-DD HH:MM:SS".
+
+    Returns:
+        str: Current date and time in the format
+        "YYYY-MM-DD HH:MM:SS".
+    """
     date = datetime.now()
     date_frmt = date.strftime("%Y-%m-%d %H:%M:%S")
     return date_frmt
