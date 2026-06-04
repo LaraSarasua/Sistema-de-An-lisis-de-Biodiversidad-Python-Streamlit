@@ -1,40 +1,39 @@
-### Nombre del dataset 
- - Xeno-canto - Bird sounds from around the world
+# 🎵 Xeno-canto — Bird Sounds from Around the World
+> **Xeno-canto Foundation for Nature Sounds** · Sonidos de aves del mundo
 
-### Institución proveedora 
-- Xeno-canto Foundation for Nature Sounds
+---
 
-### Cantidad de registros 
-- 13471 aproximadamente dentro del ocurrence.txt
+## 📋 Registros
+**~13.471 registros** de sonidos de aves contenidos en `occurrence.txt`.
 
-### Cobertura geográfica 
-- Global 
+---
 
-### Cobertura temporal 
-- 1900 - current
+## 🗺️ Cobertura Geográfica
+Cobertura **global**.
 
-### Separador de campos utilizado en los archivos 
-- separado por comas (',')
+---
 
-### Codificación de caracteres (encoding) 
-- UTF-8
+## 📅 Cobertura Temporal
+`1900` → `Actualidad`
 
-### Tipo de licencia 
-- Creative Commons Attribution-NonCommercial License (CC-BY-NC 4.0)
+---
 
-### Frecuencia de actualización 
-- No especifica
+## ⚙️ Especificaciones Técnicas
 
-### Para cada archivo del dataset explicar su propósito.
+| Campo | Valor |
+|-------|-------|
+| Separador de campos | `,` (coma) |
+| Encoding | `UTF-8` |
+| Frecuencia de actualización | No especificada |
+| Licencia | CC Attribution-NonCommercial 4.0 International (CC-BY-NC 4.0) |
 
-- Occurrence.txt  
-  Contiene los registros principales de ocurrencias. Cada fila representa una observación de un sonido de ave, incluyendo información taxonómica, geográfica y temporal.
+---
 
-- Multimedia.txt  
-  Contiene información sobre los recursos multimedia (principalmente grabaciones de audio) asociados a cada ocurrencia.
+## 📁 Archivos del Dataset
 
-- meta.xml  
-  Define la estructura del dataset, incluyendo los campos, separadores y la relación entre los archivos según el estándar Darwin Core.
-
-- eml.xml  
-  Contiene los metadatos del dataset, como la descripción general, cobertura geográfica y temporal, licencia y metodología.
+| Archivo | Propósito |
+|---------|-----------|
+| `occurrence.txt` | Archivo principal de datos. Cada fila representa una observación de un sonido de ave, incluyendo información taxonómica, geográfica y temporal |
+| `multimedia.txt` | Información sobre recursos multimedia (principalmente grabaciones de audio) asociados a cada ocurrencia |
+| `meta.xml` | Define la estructura del dataset: campos, separadores y relación entre archivos según el estándar Darwin Core |
+| `eml.xml` | Metadatos generales del dataset: descripción, cobertura geográfica y temporal, licencia y metodología |

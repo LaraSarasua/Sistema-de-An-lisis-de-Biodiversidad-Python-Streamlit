@@ -1,41 +1,52 @@
-### Nombre del Dataset
-- Colección Ornitológica del IADIZA-CCT CONICET Mendoza: IADIZA-COI
+# 🐦 Colección Ornitológica del IADIZA-CCT CONICET Mendoza
+> **IADIZA-COI** · IADIZA CCT CONICET Mendoza
 
-### Institución proveedora
-- IADIZA CCT CONICET Mendoza
+---
 
-### Cantidad de registros
-- 2.365 registros que corresponden a la Colección Ornitológica del IADIZA CCT CONICET Mendoza (IADIZA-COI). La Colección incluye datos de aves. El Curador de esta colección es Paulo Emilio Llambias, Dr. Ciencias Naturales.
+## 📋 Registros
+**2.365 registros** correspondientes a la Colección Ornitológica del IADIZA CCT CONICET Mendoza (IADIZA-COI).  
+La colección incluye datos de aves. Curador: **Paulo Emilio Llambias**, Dr. Ciencias Naturales.
 
-### Cobertura geográfica
-La información proviene principalmente de localidades de Argentina y algunos países limítrofes.
-* Coordenadas del límite oeste:-71.647
-* Coordenadas del límite este: -53.735
-* Coordenadas del límite norte: -46.02
-* Coordenadas del límite sur: -22.25
+---
 
-### Cobertura temporal
-* 2001-09-14 - 2016-09-15 
+## 🗺️ Cobertura Geográfica
+Principalmente localidades de **Argentina** y países limítrofes.
 
-### Separador de campos utilizado en los archivos
-- "\t"
+| Límite | Coordenada |
+|--------|-----------|
+| Oeste  | -71.647   |
+| Este   | -53.735   |
+| Norte  | -22.25    |
+| Sur    | -46.02    |
 
-### Codificación de caracteres (encoding)
-- "UTF-8"
+---
 
-### Tipo de licencia
-- Creative Commons Attribution Non Commercial 4.0 International
+## 📅 Cobertura Temporal
+`2001-09-14` → `2016-09-15`
 
-### Frecuencia de actualización
-- Not planned
+---
 
-### Para cada archivo del dataset explicar su propósito
-- ocurrence.txt = Archivo principal de datos.
-- citations.txt = Define la cita oficial del dataset.
-- multimedia.txt = Contiene información sobre recursos multimedia, de los cuales no hay datos disponibles.
-- rights.txt = Especifica las condiciones legales de uso del dataset.
-- verbatim.txt = Contiene los datos originales del dataset tal como fueron registrados, sin procesamiento ni estandarización.
-- dataset/a0d072fc-e6be-45d7-9fa8-afa4b38b788a.xml = Metadata del dataset original.
-- metadata.xml = Metadata de la descarga de GBIF.
-- meta.xml = Describe la estructura del dataset
+## ⚙️ Especificaciones Técnicas
+
+| Campo | Valor |
+|-------|-------|
+| Separador de campos | `\t` (tabulación) |
+| Encoding | `UTF-8` |
+| Frecuencia de actualización | Not planned |
+| Licencia | CC Attribution Non Commercial 4.0 International |
+
+---
+
+## 📁 Archivos del Dataset
+
+| Archivo | Propósito |
+|---------|-----------|
+| `occurrence.txt` | Archivo principal de datos |
+| `citations.txt` | Define la cita oficial del dataset |
+| `multimedia.txt` | Información sobre recursos multimedia (sin datos disponibles) |
+| `rights.txt` | Condiciones legales de uso del dataset |
+| `verbatim.txt` | Datos originales sin procesamiento ni estandarización |
+| `dataset/...xml` | Metadata del dataset original |
+| `metadata.xml` | Metadata de la descarga de GBIF |
+| `meta.xml` | Describe la estructura del dataset |
 
