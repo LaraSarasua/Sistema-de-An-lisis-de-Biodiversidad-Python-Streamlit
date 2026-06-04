@@ -157,11 +157,15 @@ def ret_distinct_values_count(route, delim, enc, column_name):
 
     Returns:
         int: Number of distinct values present in the specified column.
-        Returns -1 if the column does not exist in the file.
+        Returns None if the specified column does not exist in the file. In that case,
+        an informative message is printed.
     """
     with open(route,encoding=enc) as file:
         reader = csv.DictReader(file,delimiter=delim)
 
+        if column_name not in reader.fieldnames:
+            print((f"La columna '{column_name}' no existe en el dataset."))
+            return None
        
         values_list = []
         for record in reader:
