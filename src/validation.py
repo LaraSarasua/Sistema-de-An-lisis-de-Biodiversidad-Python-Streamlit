@@ -192,7 +192,7 @@ def countrycode_validation(countryCode):
         countryCode (str): The country code to validate.
 
     Returns:
-        bool: True if the country code is valid, False otherwise.
+        bool: True if the country code is invalid, False otherwise.
     """
     if pd.isna(countryCode) or str(countryCode).strip() == "":
             return False
