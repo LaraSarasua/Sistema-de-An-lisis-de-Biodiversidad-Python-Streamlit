@@ -139,6 +139,31 @@ def apply_filters(
                 | df[col_date].isna()
             ]
     return df
+
+def count_unique_values(df, column_name):
+    """
+    Counts the number of unique, non-empty values in a specified DataFrame column.
+
+    This function checks if the column exists in the DataFrame, removes actual
+    null values (like NaN or None), and filters out strings that are empty 
+    or contain only whitespace.
+
+    Args:
+        df (pandas.DataFrame): The DataFrame containing the data.
+        column_name (str): The name of the column to analyze.
+
+    Returns:
+        int: The count of unique, valid values. Returns 0 if the column
+             does not exist or is empty.
+    """
+    if column_name and column_name in df.columns:
+        valid_unique_values = [
+            x for x in df[column_name].dropna().unique() 
+            if str(x).strip() != ""
+        ]
+        return len(valid_unique_values)
+    
+    return 0
     
 st.set_page_config(layout="wide")
 st.title("Página de Búsqueda")
@@ -297,39 +322,24 @@ if "search_resu" in st.session_state:
     df_resu = st.session_state["search_resu"]
     st.markdown(f"### Registros encontrados: `{len(df_resu)}`")
     with st.expander("Estadísticas", expanded=False):
+        st.subheader("Estadísticas de la búsqueda")
 
-        st.subheader("Estadisticas de la búsqueda")
-        # Validacion de que la columna exista y variables no nulas
-        unique_species = (
-            df_resu[col_scientific_name].nunique()
-            if col_scientific_name in df_resu.columns
-            else 0
-        )
-        unique_countries = (
-            df_resu[col_country].nunique() if col_country in df_resu.columns else 0
-        )
-        unique_provinces = (
-            df_resu[col_province].nunique()
-            if col_province and col_province in df_resu.columns
-            else 0
-        )
-        unique_observers = (
-            df_resu[col_recorded_by].nunique()
-            if col_recorded_by and col_recorded_by in df_resu.columns
-            else 0
-        )
+        unique_species_count = count_unique_values(df_resu, col_scientific_name)
+        unique_countries_count = count_unique_values(df_resu, col_country)
+        unique_provinces_count = count_unique_values(df_resu, col_province)
+        unique_observers_count = count_unique_values(df_resu, col_recorded_by)
 
         met1, met2, met3, met4 = st.columns(4)
         with met1:
-            st.metric(label="Cantidad de especies únicas:", value=unique_species)
+            st.metric(label="Cantidad de especies únicas:", value=unique_species_count)
         with met2:
-            st.metric(label="Paises representados:", value=unique_countries)
+            st.metric(label="Países representados:", value=unique_countries_count)
         with met3:
-            st.metric(label="Provincias representadas:", value=unique_provinces)
+            st.metric(label="Provincias representadas:", value=unique_provinces_count)
         with met4:
-            st.metric(label="Observadores:", value=unique_observers)
+            st.metric(label="Observadores:", value=unique_observers_count)
 
-        st.divider()
+    st.divider()
 
     if not df_resu.empty:
         col_decimal_latitude = (
