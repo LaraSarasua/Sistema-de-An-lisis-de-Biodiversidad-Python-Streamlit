@@ -1,7 +1,7 @@
 import streamlit as st
 import csv
 import utilstreamlit
-
+import datetime as dt
 
 
 st.title("📋 Operations Logs")
@@ -21,42 +21,67 @@ start=page*page_size
 end=start+page_size
 page_rows=[]
 
+def valid_row(row_clean, filter, dates_filter):
 
-def get_rows(start, end, filter):
+    # filtro por operación
+    if filter == "Seleccione porfavor":
+        valid_op = True
+    else:
+        try:
+            valid_op = row_clean[4] == filter
+        except IndexError:
+            valid_op = row_clean[2] == filter
+
+    # filtro por fecha
+    valid_date = True  # si no hay fechas pasa siempre
+    if len(dates_filter) == 2:
+        try:
+            date = dt.datetime.strptime(row_clean[0], "%Y-%m-%d %H:%M:%S").date()
+            valid_date = dates_filter[0] <= date <= dates_filter[1]
+        except:
+            valid_date = False
+
+    return valid_op and valid_date
+
+
+def get_rows(start, end, filter, dates_filter):
     with open(utilstreamlit.log_path,"r",encoding="utf-8")as file:
         reader=csv.reader(file,delimiter="|")
+        filtered_count = 0
         ##guardo en ram solo  las 10 filas que corresponden a la pagina
         for i,row in enumerate(reader):
         
-            if i<start:
+            if filtered_count<start:
+                filtered_count+=1
                 continue
-            if i>= end:
+            if filtered_count>= end:
                 break
-            row_clean=[elem.strip() for elem in row]
-            if filter=="Seleccione porfavor":
+            row_clean = [elem.strip() for elem in row]
+            if valid_row(row_clean, filter, dates_filter):
                 row_clean=row_clean +[""]*(5-len(row_clean))
-                page_rows.append(row)
-            else:
-                try:
-                    if (row_clean[4] == filter):
-                        row_clean=row_clean +[""]*(5-len(row_clean))
-                        page_rows.append(row)
-                except IndexError:
-                
-                    if (row_clean[2] == filter):
-                        row_clean=row_clean +[""]*(5-len(row_clean))
-                        page_rows.append(row)
-                
+                page_rows.append(row_clean)
+                filtered_count+=1
     return page_rows
 
 with st.expander("Ver filtros"):
     st.selectbox("Seleccione un tipo de operación para filtrar", ["Seleccione porfavor","INSERT", "UPDATE", "DELETE", "ERROR"], key="filtro")
+    dates_filter = st.date_input("Seleccione un rango de fechas para filtrar", [])
 
 filter=st.session_state.filtro
 
-st.table([utilstreamlit.header]+get_rows(start,end, filter))
+st.table([utilstreamlit.header]+get_rows(start,end, filter, dates_filter))
 
-amount=utilstreamlit.count_log(utilstreamlit.log_path)
+def count_filtered(filter, dates_filter):
+    count = 0
+    with open(utilstreamlit.log_path, "r", encoding="utf-8") as file:
+        reader = csv.reader(file, delimiter="|")
+        for row in reader:
+            row_clean = [elem.strip() for elem in row]
+            if valid_row(row_clean, filter, dates_filter):
+                count += 1
+    return count
+
+amount=count_filtered(filter, dates_filter)
 
 total_page=(amount+page_size-1)//page_size
 
