@@ -17,13 +17,6 @@ from utils import get_path_delim
 import validation
 import csv
 
-dataset_fields = {
-    "Iadiza": insertion.list_iadiza,
-    "Inaturalist": insertion.list_inaturalist,
-    "Xeno-canto": insertion.list_xeno,
-}
-
-
 if "current_dataset" not in st.session_state:
     st.error("No hay dataset seleccionado. Por favor seleccioná uno desde el menú lateral.")
     st.stop()
@@ -66,94 +59,93 @@ with tab_insert:
 
     st.subheader("Nuevo registro")
 
-    fields = dataset_fields.get(dataset_name, [])
+    with open(dataset_path, "r", encoding="utf-8", newline="") as f:
+        reader = csv.reader(f, delimiter=dataset_delimiter)
+        fields = next(reader)[1:]
+    
+    with st.form("insert_form"):
 
-    if not fields:
-        st.warning("No se encontraron campos definidos para este dataset.")
-    else:
-        with st.form("insert_form"):
+        record = insertion.generate_empty_record(fields)
 
-            record = insertion.generate_empty_record(fields)
+        #Campos obligatorio
+        required = set(insertion.required_fields)
 
-            #Campos obligatorio
-            required = set(insertion.required_fields)
+        for field in fields:
 
-            for field in fields:
+            translated_field = utilstreamlit.TRANSLATIONS.get(field, field)
+            label = (
+                f"{translated_field}*"
+                if field in required
+                else translated_field
+            )
+            record[field] = st.text_input(label, key=f"insert_{field}")
 
-                translated_field = utilstreamlit.TRANSLATIONS.get(field, field)
-                label = (
-                    f"{translated_field}*"
-                    if field in required
-                    else translated_field
+        st.caption("Los campos marcados con * son obligatorios!.")
+
+        submit_insert = st.form_submit_button("Insertar registro")
+
+    if submit_insert:
+
+        # Validacion con mensajes de error por campo (4C)
+        errors = []
+
+        for field in insertion.required_fields:
+            if field in record and str(record.get(field, "")).strip() == "":
+                errors.append(f"El campo **{translated_field}** es obligatorio y está vacío.")
+
+        for field in insertion.date_fields:
+            value = str(record.get(field, "")).strip()
+            if value and not validation.date_validation(value):
+                errors.append(
+                    f"El campo **{translated_field}** tiene un formato de fecha inválido: `{value}`."
                 )
-                record[field] = st.text_input(label, key=f"insert_{field}")
 
-            st.caption("Los campos marcados con * son obligatorios!.")
+        if "countryCode" in record:
+            value = str(record.get("countryCode", "")).strip()
+            if value and not validation.countrycode_validation(value):
+                errors.append(
+                    f"El campo **countryCode** contiene un código de país inválido: `{value}`."
+                )
 
-            submit_insert = st.form_submit_button("Insertar registro")
+        if errors:
+            for error in errors:
+                st.error(error)
+        else:
+            # Escritura del nuevo registro
+            try:
+                # Generamos ID y preparamos el registro
+                new_id, id_field = insertion.generate_new_id(
+                    dataset_path, dataset_delimiter
+                )
+                full_record = insertion.prepare_record(new_id, id_field, record)
 
-        if submit_insert:
+                # Escribimos en el archivo procesado
 
-            # Validacion con mensajes de error por campo (4C)
-            errors = []
+                existing_records = []
 
-            for field in insertion.required_fields:
-                if field in record and str(record.get(field, "")).strip() == "":
-                    errors.append(f"El campo **{translated_field}** es obligatorio y está vacío.")
+                with open(dataset_path, "r", encoding="utf-8", newline="") as f:
+                    reader = csv.DictReader(f, delimiter=dataset_delimiter)
+                    full_header = reader.fieldnames
+                    for row in reader:
+                        existing_records.append(row)
 
-            for field in insertion.date_fields:
-                value = str(record.get(field, "")).strip()
-                if value and not validation.date_validation(value):
-                    errors.append(
-                        f"El campo **{translated_field}** tiene un formato de fecha inválido: `{value}`."
+                existing_records.append(full_record)
+
+                with open(dataset_path, "w", encoding="utf-8", newline="") as f:
+                    writer = csv.DictWriter(
+                        f, fieldnames=full_header, delimiter=dataset_delimiter
                     )
+                    writer.writeheader()
+                    for row in existing_records:
+                        writer.writerow(row)
 
-            if "countryCode" in record:
-                value = str(record.get("countryCode", "")).strip()
-                if value and not validation.countrycode_validation(value):
-                    errors.append(
-                        f"El campo **countryCode** contiene un código de país inválido: `{value}`."
-                    )
+                st.success(
+                    f"Registro insertado correctamente con ID `{new_id}`."
+                )
+                st.cache_data.clear()
 
-            if errors:
-                for error in errors:
-                    st.error(error)
-            else:
-                # Escritura del nuevo registro
-                try:
-                    # Generamos ID y preparamos el registro
-                    new_id, id_field = insertion.generate_new_id(
-                        dataset_path, dataset_delimiter
-                    )
-                    full_record = insertion.prepare_record(new_id, id_field, record)
-
-                    # Escribimos en el archivo procesado
-
-                    existing_records = []
-
-                    with open(dataset_path, "r", encoding="utf-8", newline="") as f:
-                        reader = csv.DictReader(f, delimiter=dataset_delimiter)
-                        full_header = reader.fieldnames
-                        for row in reader:
-                            existing_records.append(row)
-
-                    existing_records.append(full_record)
-
-                    with open(dataset_path, "w", encoding="utf-8", newline="") as f:
-                        writer = csv.DictWriter(
-                            f, fieldnames=full_header, delimiter=dataset_delimiter
-                        )
-                        writer.writeheader()
-                        for row in existing_records:
-                            writer.writerow(row)
-
-                    st.success(
-                        f"Registro insertado correctamente con ID `{new_id}`."
-                    )
-                    st.cache_data.clear()
-
-                except Exception as e:
-                    st.error(f"Error al insertar el registro: {e}")
+            except Exception as e:
+                st.error(f"Error al insertar el registro: {e}")
 
 
 #Ejercicios 4B + 4C
