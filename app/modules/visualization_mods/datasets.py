@@ -52,10 +52,9 @@ def get_comparative_data(base_path):
         )
 
         if col_lat in df.columns and col_lon in df.columns:
-            coords_results = df.apply(
+            valid_coords = df.apply(
                 validation.coords_validation, args=(col_lat, col_lon), axis=1
-            )
-            valid_coords = coords_results.sum()
+            ).sum()
             porc_coords = round((valid_coords / len(df)) * 100, 2)
         else:
             porc_coords = 0.0
@@ -67,8 +66,7 @@ def get_comparative_data(base_path):
             col_date = "modified"
 
         if col_date:
-            date_results = df[col_date].apply(validation.is_valid_date)
-            valid_dates = date_results.sum()
+            valid_dates = df[col_date].apply(validation.is_valid_date).sum()
             porc_dates = round((valid_dates / total) * 100, 2)
         else:
             porc_dates = 0.0
