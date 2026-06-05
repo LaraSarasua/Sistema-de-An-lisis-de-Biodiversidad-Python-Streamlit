@@ -58,7 +58,7 @@ def get_comparative_data(base_path):
             col_date = "modified"
 
         if col_date:
-            date_results = df[col_date].apply(validation.check_invalid_date)
+            date_results = df[col_date].apply(validation.is_valid_date)
             valid_dates = date_results.sum()
             porc_dates = round((valid_dates / total) * 100, 2)
         else:
