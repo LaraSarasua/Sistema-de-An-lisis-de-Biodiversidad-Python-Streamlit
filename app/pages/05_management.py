@@ -12,11 +12,12 @@ import streamlit as st
 import insertion
 import modifications
 import deletion
-from datetime import datetime
 from utilstreamlit import generate_dataframe
 from utils import get_path_delim
 import validation
 import csv
+import register
+import utils
 
 if "current_dataset" not in st.session_state:
     st.error(
@@ -138,10 +139,25 @@ with tab_insert:
                     for row in existing_records:
                         writer.writerow(row)
 
+                log_record = utils.return_operation(
+                    dataset_path,
+                    "INSERT",
+                    cant = 1
+                )
+
+                register.register_operation(log_record)
+
                 st.success(f"Registro insertado correctamente con ID `{new_id}`.")
                 st.cache_data.clear()
 
             except Exception as e:
+                error_record = utils.return_operation(
+                    dataset_path,
+                    "INSERT",
+                    "ERROR"
+                )
+                register.register_operation(error_record)
+                
                 st.error(f"Error al insertar el registro: {e}")
 
 
