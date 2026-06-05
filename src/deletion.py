@@ -10,7 +10,8 @@ import numpy as np
 
 import validation
 
-#FUNCION 6a
+# FUNCION 6a
+
 
 def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
     """
@@ -28,37 +29,43 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
     Returns:
         int: Number of records deleted from the dataset.
     """
-        
+
     input_path = Path(input_path)
     temp_path = input_path.with_suffix(".tmp")
-    
+
     try:
         if not input_path.exists():
             raise FileNotFoundError("Input dataset not found.")
 
-
         deleted = 0
 
-        with open(input_path, encoding=encoding) as infile, \
-             open(temp_path, "w", encoding=encoding, newline="") as outfile:
+        with open(input_path, encoding=encoding) as infile, open(
+            temp_path, "w", encoding=encoding, newline=""
+        ) as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
-            if reader.fieldnames is None or id_column not in reader.fieldnames: #Reviso que el id de la columna sea valido
+            if (
+                reader.fieldnames is None or id_column not in reader.fieldnames
+            ):  # Reviso que el id de la columna sea valido
                 print("El nombre de columna ingresado no existe.")
                 return 0
 
-            writer = csv.DictWriter(outfile, fieldnames=reader.fieldnames, delimiter=delimiter)
+            writer = csv.DictWriter(
+                outfile, fieldnames=reader.fieldnames, delimiter=delimiter
+            )
             writer.writeheader()
 
             for record in reader:
-                if record[id_column] == id_value: #si me coindice el valor a eliminar con el de la columna actual sumo los eliminados y no lo copio al nuevo dataset
+                if (
+                    record[id_column] == id_value
+                ):  # si me coindice el valor a eliminar con el de la columna actual sumo los eliminados y no lo copio al nuevo dataset
                     deleted += 1
                 else:
                     writer.writerow(record)
 
-        ##modificacion de funciones 7e 
-        record = return_operation(input_path, "DELETE", cant = deleted)
+        ##modificacion de funciones 7e
+        record = return_operation(input_path, "DELETE", cant=deleted)
         register.register_operation(record)
 
         if deleted == 0:
@@ -76,10 +83,12 @@ def delete_record_by_id(input_path, id_column, id_value, delimiter, encoding):
 
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
-        
+
         raise e
 
-#FUNCION 6b
+
+# FUNCION 6b
+
 
 def delete_records_by_values(input_path, id_column, values, delimiter, encoding):
     """
@@ -113,13 +122,14 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
     try:
         if not input_path.exists():
             raise FileNotFoundError("Input dataset not found.")
-        
+
         temp_path = input_path.with_suffix(".tmp")
 
         deleted = 0
 
-        with open(input_path, encoding=encoding) as infile, \
-             open(temp_path, "w", encoding=encoding, newline="") as outfile:
+        with open(input_path, encoding=encoding) as infile, open(
+            temp_path, "w", encoding=encoding, newline=""
+        ) as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
@@ -127,7 +137,9 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
                 print("La columna ingresada no existe.")
                 return 0
 
-            writer = csv.DictWriter(outfile, fieldnames=reader.fieldnames, delimiter=delimiter)
+            writer = csv.DictWriter(
+                outfile, fieldnames=reader.fieldnames, delimiter=delimiter
+            )
             writer.writeheader()
 
             values_set = set(values)
@@ -138,9 +150,9 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
                 else:
                     writer.writerow(record)
 
-        ##modificacion de funciones 7e 
-        record = return_operation(input_path, "DELETE", cant = deleted)
-        register.register_operation(record)               
+        ##modificacion de funciones 7e
+        record = return_operation(input_path, "DELETE", cant=deleted)
+        register.register_operation(record)
 
         if deleted == 0:
             print("No se eliminaron registros.")
@@ -157,9 +169,13 @@ def delete_records_by_values(input_path, id_column, values, delimiter, encoding)
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
-#FUNCION 6C
 
-def delete_records_by_condition(input_path, id_column, condition, value, delimiter, encoding):
+# FUNCION 6C
+
+
+def delete_records_by_condition(
+    input_path, id_column, condition, value, delimiter, encoding
+):
     """
     Deletes records from a dataset based on a condition applied to a specific column,
     and generates a new dataset in the 'processed_datasets' directory.
@@ -206,22 +222,25 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
 
         deleted = 0
 
-        with open(input_path, encoding=encoding) as infile, \
-             open(temp_path, "w", encoding=encoding, newline="") as outfile:
+        with open(input_path, encoding=encoding) as infile, open(
+            temp_path, "w", encoding=encoding, newline=""
+        ) as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
-            if reader.fieldnames is None or id_column not in reader.fieldnames: 
+            if reader.fieldnames is None or id_column not in reader.fieldnames:
                 print("No existe el id de la columna ingresada.")
                 return 0
-            
-            writer = csv.DictWriter(outfile, fieldnames=reader.fieldnames, delimiter=delimiter)
+
+            writer = csv.DictWriter(
+                outfile, fieldnames=reader.fieldnames, delimiter=delimiter
+            )
             writer.writeheader()
 
             for record in reader:
                 cell_value = record[id_column]
 
-                #en el caso de que sea un numero lo que queremos comparar tratamos de convertir el string
+                # en el caso de que sea un numero lo que queremos comparar tratamos de convertir el string
 
                 try:
                     cell_value = float(cell_value)
@@ -231,7 +250,7 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
 
                 condition_met = False
 
-                #preguntar si esta ok
+                # preguntar si esta ok
                 if condition == "==":
                     condition_met = cell_value == value_casted
                 elif condition == "!=":
@@ -245,7 +264,7 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
                 elif condition == "<=":
                     condition_met = cell_value <= value_casted
 
-                #si la condicion se cumple
+                # si la condicion se cumple
                 if condition_met:
                     deleted += 1
                 else:
@@ -253,10 +272,10 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
 
         print(f"Total de registros eliminados que cumplieron la condicion: {deleted} ")
 
-        ##modificacion de funciones 7e 
-        record = return_operation(input_path, "DELETE", cant = deleted)
+        ##modificacion de funciones 7e
+        record = return_operation(input_path, "DELETE", cant=deleted)
         register.register_operation(record)
-        
+
         if deleted > 0:
             os.replace(temp_path, input_path)
         else:
@@ -271,7 +290,9 @@ def delete_records_by_condition(input_path, id_column, condition, value, delimit
         record = return_operation(input_path, "DELETE", "ERROR", 0)
         register.register_operation(record)
 
-#FUNCION 6E Y F
+
+# FUNCION 6E Y F
+
 
 def sanitize_dataset(input_path, delimiter, encoding):
     """
@@ -325,25 +346,28 @@ def sanitize_dataset(input_path, delimiter, encoding):
             "invalid_coordinates": 0,
             "invalid_date": 0,
             "invalid_country": 0,
-            "invalid_uncertainty": 0
+            "invalid_uncertainty": 0,
         }
 
-        with open(input_path, encoding=encoding) as infile, \
-             open(temp_path, "w", encoding=encoding, newline="") as outfile:
+        with open(input_path, encoding=encoding) as infile, open(
+            temp_path, "w", encoding=encoding, newline=""
+        ) as outfile:
 
             reader = csv.DictReader(infile, delimiter=delimiter)
 
             if reader.fieldnames is None:
                 raise ValueError("Dataset has no header.")
 
-            writer = csv.DictWriter(outfile, fieldnames=reader.fieldnames, delimiter=delimiter)
+            writer = csv.DictWriter(
+                outfile, fieldnames=reader.fieldnames, delimiter=delimiter
+            )
             writer.writeheader()
 
             for record in reader:
                 total += 1
                 invalid = False
 
-                #validar coord
+                # validar coord
                 lat = record.get("decimalLatitude", "")
                 lon = record.get("decimalLongitude", "")
 
@@ -359,37 +383,39 @@ def sanitize_dataset(input_path, delimiter, encoding):
                     reasons["invalid_coordinates"] += 1
                     invalid = True
 
-                #validacion de fechas
+                # validacion de fechas
                 date_value = record.get("eventDate", "")
                 if not validation.date_validation(date_value):
                     reasons["invalid_date"] += 1
                     invalid = True
 
-                #validacion de countrycode
+                # validacion de countrycode
                 country = record.get("countryCode", "")
                 if not validation.countrycode_validation(country):
                     reasons["invalid_country"] += 1
                     invalid = True
 
-                #validacion uncertainty
+                # validacion uncertainty
                 if not validation.coordinateuncertaintyinmeters_validation(record):
                     reasons["invalid_uncertainty"] += 1
                     invalid = True
 
-                #Si es invalido sumo el contador de eliminados sino lo copio al nuevo datasets si esta ok
+                # Si es invalido sumo el contador de eliminados sino lo copio al nuevo datasets si esta ok
                 if invalid:
                     deleted += 1
                 else:
                     writer.writerow(record)
 
-        percentage = (deleted / total * 100) if total > 0 else 0 #porcentaje de registros eliminados
+        percentage = (
+            (deleted / total * 100) if total > 0 else 0
+        )  # porcentaje de registros eliminados
 
         report = {
             "total_records": total,
             "deleted_records": deleted,
             "percentage_deleted": percentage,
             "reasons": reasons,
-            "estado": ""
+            "estado": "",
         }
 
         print("SANITIZATION REPORT")
@@ -400,9 +426,9 @@ def sanitize_dataset(input_path, delimiter, encoding):
         for key, value in reasons.items():
             print(f" - {key}: {value}")
 
-        ##modificacion de funciones 7e 
-        record = return_operation(input_path, "DELETE", cant = deleted)
-        register.register_operation(record)    
+        ##modificacion de funciones 7e
+        record = return_operation(input_path, "DELETE", cant=deleted)
+        register.register_operation(record)
 
         os.replace(temp_path, input_path)
 
@@ -418,10 +444,10 @@ def sanitize_dataset(input_path, delimiter, encoding):
 
 def sanitize_dataset_pandas(input_path, output_name, delim, enc, limit=None):
     """
-    Sanitizes a biodiversity dataset by validating specific fields, removing completely 
+    Sanitizes a biodiversity dataset by validating specific fields, removing completely
     empty columns, dropping duplicate records, and saving the cleaned data to a new CSV.
 
-    Invalid fields (dates, country codes, coordinates, and uncertainties) are replaced 
+    Invalid fields (dates, country codes, coordinates, and uncertainties) are replaced
     with NaN.
 
     Args:
@@ -432,79 +458,89 @@ def sanitize_dataset_pandas(input_path, output_name, delim, enc, limit=None):
         limit (int, optional): The maximum number of rows to read. Defaults to None (read all).
 
     Returns:
-        dict or None: A dictionary containing a summary report of the sanitization process 
-        (including initial and final record counts, duplicates removed, dropped columns, 
+        dict or None: A dictionary containing a summary report of the sanitization process
+        (including initial and final record counts, duplicates removed, dropped columns,
         and invalid field counts). Returns None if an exception occurs during processing.
     """
     input_path = Path(input_path)
-    
+
     try:
         if not input_path.exists():
             raise FileNotFoundError(f"Input dataset not found: {input_path}")
 
- 
         BASE_DIR = Path(__file__).resolve().parent.parent
         output_path = BASE_DIR / "processed_datasets"
         output_path.mkdir(parents=True, exist_ok=True)
-        
-        df = pd.read_csv(input_path, delimiter=delim, encoding=enc, low_memory=False,nrows=limit)
+
+        df = pd.read_csv(
+            input_path, delimiter=delim, encoding=enc, low_memory=False, nrows=limit
+        )
         columns_list = df.columns.to_list()
         total_initial = len(df)
-        
+
         reasons = {
             "invalid_coordinates_nulled": 0,
             "invalid_date_nulled": 0,
             "invalid_country_nulled": 0,
-            "invalid_uncertainty_nulled": 0
+            "invalid_uncertainty_nulled": 0,
         }
 
-        null_columns= reading.ret_fully_null_columns(df)
+        null_columns = reading.ret_fully_null_columns(df)
         df.drop(columns=null_columns, inplace=True)
 
+        possible_date_cols = ["eventDate", "modified"]
 
-        possible_date_cols = ['eventDate', 'modified']
-        
         for date_col in possible_date_cols:
             if date_col in df.columns:
-                
+
                 mask_date = ~df[date_col].apply(validation.is_valid_date)
 
-                #print(mask_date)
-                
-                reasons["invalid_date_nulled"] += mask_date.sum() 
+                # print(mask_date)
+
+                reasons["invalid_date_nulled"] += mask_date.sum()
                 df.loc[mask_date, date_col] = np.nan
 
         # Codigo de pais
-        if 'countryCode' in df.columns:
+        if "countryCode" in df.columns:
 
-            mask_country = df['countryCode'].apply(validation.countrycode_validation)
+            mask_country = df["countryCode"].apply(validation.countrycode_validation)
             reasons["invalid_country_nulled"] = mask_country.sum()
-            df.loc[mask_country, 'countryCode'] = np.nan
+            df.loc[mask_country, "countryCode"] = np.nan
 
-       # Coordenadas
-        col_decimal_latitude = "decimalLatitude" if "decimalLatitude" in columns_list else "latitudeDecimal"
-        col_decimal_longitude = "decimalLongitude" if "decimalLongitude" in columns_list else "longitudeDecimal"
+        # Coordenadas
+        col_decimal_latitude = (
+            "decimalLatitude"
+            if "decimalLatitude" in columns_list
+            else "latitudeDecimal"
+        )
+        col_decimal_longitude = (
+            "decimalLongitude"
+            if "decimalLongitude" in columns_list
+            else "longitudeDecimal"
+        )
 
         if col_decimal_longitude in df.columns and col_decimal_latitude in df.columns:
-            
+
             mask_coords = ~df.apply(
                 lambda row: validation.coords_validation(
-                    row, 
-                    col_decimal_latitude=col_decimal_latitude, 
-                    col_decimal_longitude=col_decimal_longitude
-                ), 
-                axis=1
+                    row,
+                    col_decimal_latitude=col_decimal_latitude,
+                    col_decimal_longitude=col_decimal_longitude,
+                ),
+                axis=1,
             )
-            
+
             reasons["invalid_coordinates_nulled"] = mask_coords.sum()
-            
+
             df.loc[mask_coords, [col_decimal_latitude, col_decimal_longitude]] = np.nan
 
         # Incertidumbre
-        if 'coordinateUncertaintyInMeters' in df.columns:
-            mask_uncert = ~df['coordinateUncertaintyInMeters'].apply(validation.coordinateuncertaintyinmeters_validation_pandas)
+        if "coordinateUncertaintyInMeters" in df.columns:
+            mask_uncert = ~df["coordinateUncertaintyInMeters"].apply(
+                validation.coordinateuncertaintyinmeters_validation_pandas
+            )
             reasons["invalid_uncertainty_nulled"] = mask_uncert.sum()
-            df.loc[mask_uncert, 'coordinateUncertaintyInMeters'] = np.nan
+            df.loc[mask_uncert, "coordinateUncertaintyInMeters"] = np.nan
 
         # Duplicados
         df.drop_duplicates(inplace=True)
@@ -513,7 +549,7 @@ def sanitize_dataset_pandas(input_path, output_name, delim, enc, limit=None):
 
         # Salida
         output_file = output_path / output_name
-        df.to_csv(output_file, index=False, encoding='utf-8')
+        df.to_csv(output_file, index=False, encoding="utf-8")
 
         # Estadisticas
         report = {
@@ -522,7 +558,7 @@ def sanitize_dataset_pandas(input_path, output_name, delim, enc, limit=None):
             "deleted_duplicates": deleted_duplicates,
             "empty_columns_dropped": null_columns,
             "fields_nulled_reasons": reasons,
-            "estado": "SUCCESS"
+            "estado": "SUCCESS",
         }
 
         print(f"\n--- Ruta original: {input_path.name} ---")
@@ -534,7 +570,6 @@ def sanitize_dataset_pandas(input_path, output_name, delim, enc, limit=None):
             print(f" - {key}: {value}")
 
         return report
-
 
     except Exception as e:
         print(f"Error procesando {input_path}: {e}")

@@ -4,36 +4,154 @@ import register
 import utils
 from pathlib import Path
 
-
-
 ##lista de atributos
-list_iadiza=["license", "modified", "institutionCode", "collectionCode", "basisOfRecord", "occurrenceID", "catalogNumber", "recordedBy", "occurrenceStatus", "continent", "country", "countryCode", "stateProvince", "locality", "scientificName", "kingdom",
+list_iadiza = [
+    "license",
+    "modified",
+    "institutionCode",
+    "collectionCode",
+    "basisOfRecord",
+    "occurrenceID",
+    "catalogNumber",
+    "recordedBy",
+    "occurrenceStatus",
+    "continent",
+    "country",
+    "countryCode",
+    "stateProvince",
+    "locality",
+    "scientificName",
+    "kingdom",
+    "phylum",
+    "class",
+    "order",
+    "family",
+    "genus",
+    "genericName",
+    "specificEpithet",
+    "taxonRank",
+    "taxonomicStatus",
+    "datasetKey",
+    "lastInterpreted",
+    "issue",
+    "hascordinate",
+    "hasgeospatiallssues",
+    "taxonkey",
+    "acceptedTaxonKey",
+    "kingdomKey",
+    "phylumKey",
+    "classKey",
+    "orderKey",
+    "familyKey",
+    "genusKey",
+    "speciesKey",
+    "species",
+    "acceptedScientificName",
+    "verbatimScientificName",
+    "protocol",
+    "lastParsed",
+    "lastCrawled",
+    "repatriated",
+    "isSequenced",
+    "gbifRegion",
+    "publishedByGbifRegion",
+    "iucnRedListCategory",
+]
 
-"phylum", "class", "order", "family", "genus", "genericName", "specificEpithet", "taxonRank", "taxonomicStatus", "datasetKey", "lastInterpreted", "issue", "hascordinate", "hasgeospatiallssues", "taxonkey", "acceptedTaxonKey", "kingdomKey", "phylumKey",
+list_inaturalist = [
+    "ocurrenceID",
+    "basisOfRecord",
+    "modified",
+    "institutionCode",
+    "collectionCode",
+    "datasetName",
+    "informationWithheld",
+    "catalogNumber",
+    "references",
+    "recordedBy",
+    "identifiedBy",
+    "captive",
+    "eventDate",
+    "eventTime",
+    "verbatimEventDate",
+    "verbatimLocality",
+    "decimalLatitude",
+    "decimalLongitude",
+    "coordinateUncertaintyInMeters",
+    "geodeticDatum",
+    "countryCode",
+    "stateProvince",
+    "identificationID",
+    "dateIdentified",
+    "taxonID",
+    "scientificName",
+    "taxonRank",
+    "kingdom",
+    "phylum",
+    "class",
+    "order",
+    "family",
+    "genus",
+    "license",
+    "rightsHolder",
+    "publishingCountry",
+    "sex",
+    "lifeStage",
+    "reproductiveCondition",
+    "vitality",
+    "dynamicProperties",
+]
 
-"classKey", "orderKey", "familyKey", "genusKey", "speciesKey", "species", "acceptedScientificName", "verbatimScientificName", "protocol", "lastParsed", "lastCrawled", "repatriated", "isSequenced", "gbifRegion", "publishedByGbifRegion", "iucnRedListCategory"]
+list_xeno = [
+    "catalogNumber",
+    "basisOfRecord",
+    "collectionCode",
+    "dynamicProperties",
+    "genus",
+    "specificEpithet",
+    "scientificName",
+    "taxonRank",
+    "kingdom",
+    "family",
+    "higherClassification",
+    "nomenclaturalCode",
+    "vernacularName",
+    "longitudeDecimal",
+    "latitudeDecimal",
+    "geodeticDatum",
+    "country",
+    "locality",
+    "verbatimElevation",
+    "recordedBy",
+    "eventDate",
+    "eventTime",
+    "verbatimEventDate",
+    "fieldNotes",
+    "behavior",
+    "sex",
+    "lifestage",
+    "preparations",
+    "references",
+    "Associated Taxa",
+    "rightsHolder",
+    "license",
+]
 
-list_inaturalist=["ocurrenceID", "basisOfRecord", "modified", "institutionCode", "collectionCode", "datasetName", "informationWithheld", "catalogNumber", "references", "recordedBy", "identifiedBy", "captive", "eventDate", "eventTime", "verbatimEventDate", "verbatimLocality",
 
-"decimalLatitude", "decimalLongitude", "coordinateUncertaintyInMeters", "geodeticDatum", "countryCode", "stateProvince", "identificationID", "dateIdentified", "taxonID", "scientificName", "taxonRank", "kingdom", "phylum", "class", "order",
-
-"family", "genus", "license", "rightsHolder", "publishingCountry", "sex", "lifeStage", "reproductiveCondition", "vitality", "dynamicProperties"]
-
-list_xeno=["catalogNumber", "basisOfRecord", "collectionCode", "dynamicProperties", "genus", "specificEpithet", "scientificName", "taxonRank", "kingdom", "family", "higherClassification", "nomenclaturalCode", "vernacularName",
-
-"longitudeDecimal", "latitudeDecimal", "geodeticDatum", "country", "locality", "verbatimElevation", "recordedBy", "eventDate", "eventTime", "verbatimEventDate", "fieldNotes", "behavior", "sex", "lifestage",
-
-"preparations", "references", "Associated Taxa", "rightsHolder", "license"]
-
-
-
-required_fields = ["scientificName","kingdom", "family","genus"]
-date_fields = [ "eventDate","eventTime","verbatimEventDate","dateIdentified","modified"]
+required_fields = ["scientificName", "kingdom", "family", "genus"]
+date_fields = [
+    "eventDate",
+    "eventTime",
+    "verbatimEventDate",
+    "dateIdentified",
+    "modified",
+]
 
 ##constantes
-iadiza="IADIZA"
-inatura="inaturalist"
-xeno="xeno"
+iadiza = "IADIZA"
+inatura = "inaturalist"
+xeno = "xeno"
+
 
 ## funcion correspondiente al ejercicio 4a,define una estructura
 def define_structure(route, cod, delim):
@@ -66,6 +184,8 @@ def define_structure(route, cod, delim):
         record = {key for key in header}
 
         return record
+
+
 ## funcion correspondiente al ejercicio 4b
 def generate_empty_record(columns):
     """
@@ -89,7 +209,6 @@ def generate_empty_record(columns):
     return {column: "" for column in columns}
 
 
-
 ## funcion correspondiente al ejercicio 4c,valida un registro
 def validate_record(record):
     """
@@ -108,42 +227,36 @@ def validate_record(record):
         bool: True if the record is valid, False otherwise.
     """
 
-    
-    
-
     for key, value in record.items():
-       value = str(value).strip()
+        value = str(value).strip()
 
-    
-       if key in required_fields and value == "":
-          return False
+        if key in required_fields and value == "":
+            return False
 
-    
-       if value == "":
-          continue
+        if value == "":
+            continue
 
-    
-       if key in date_fields:
-          if not validation.date_validation(value):
-              return False
+        if key in date_fields:
+            if not validation.date_validation(value):
+                return False
 
-    
-       if key == "countryCode":
-          if not validation.countrycode_validation(value):
-              return False
+        if key == "countryCode":
+            if not validation.countrycode_validation(value):
+                return False
 
-    
-       if key == "coordinateUncertaintyInMeters":
-          if not validation.coordinateUncertaintyInMeters_validation(record):
-              return False
+        if key == "coordinateUncertaintyInMeters":
+            if not validation.coordinateUncertaintyInMeters_validation(record):
+                return False
 
-    
-       if key == "year":
-          if not value.isdigit():
-             return False
+        if key == "year":
+            if not value.isdigit():
+                return False
 
     return True
+
+
 ## funcion correspondiente al ejercicio 4d,prepara un registro
+
 
 def get_max_id(reader):
     """
@@ -169,6 +282,7 @@ def get_max_id(reader):
 
     return max_id
 
+
 def get_max_xeno_id(reader):
     """
     Returns the highest numeric ID found in a Xeno-canto dataset.
@@ -193,6 +307,8 @@ def get_max_xeno_id(reader):
             max_id = number
 
     return max_id
+
+
 def generate_new_id(path, delimiter, encoding="utf-8"):
     """
     Generates a new unique ID for a dataset based on its current records.
@@ -236,7 +352,6 @@ def generate_new_id(path, delimiter, encoding="utf-8"):
         )
 
 
-
 def prepare_record(new_id, id_field, record):
     """
     Creates a new record ready to be inserted into a dataset by adding
@@ -260,56 +375,52 @@ def prepare_record(new_id, id_field, record):
     return new_record
 
 
-
-    
-def read_record_from_keyboard(record,list_fields):
+def read_record_from_keyboard(record, list_fields):
     """
-Reads a new record from keyboard input using the provided dataset columns.
+    Reads a new record from keyboard input using the provided dataset columns.
 
-The function creates a dictionary representing a new record. Only fields
-listed in important_fields are requested from the user. All remaining
-fields are initialized with empty strings.
+    The function creates a dictionary representing a new record. Only fields
+    listed in important_fields are requested from the user. All remaining
+    fields are initialized with empty strings.
 
-Args:
-    columns (list): List of dataset column names.
-    important_fields (list): List of fields that require user input.
+    Args:
+        columns (list): List of dataset column names.
+        important_fields (list): List of fields that require user input.
 
-Returns:
-    dict: Dictionary containing the new record with user-provided values
-    and empty values for non-required fields.
-"""
+    Returns:
+        dict: Dictionary containing the new record with user-provided values
+        and empty values for non-required fields.
+    """
     for key in record:
         if key in list_fields:
             value = input(f"Ingrese {key}: ")
             record[key] = value
         else:
             record[key] = ""
-    
-   
-    
 
     return record
 
-#funcion para agregar uno o mas registros  4(f y g)
+
+# funcion para agregar uno o mas registros  4(f y g)
 def insert_record(original_path, output_path, delimiter, encoding="utf-8"):
     """
-Inserts one or more new records into a dataset and generates a new file
-without modifying the original dataset.
+    Inserts one or more new records into a dataset and generates a new file
+    without modifying the original dataset.
 
-The function reads the original dataset, asks the user how many records
-will be inserted, reads each new record from keyboard input, validates it,
-generates the corresponding ID, and writes the resulting dataset to the
-given output path.
+    The function reads the original dataset, asks the user how many records
+    will be inserted, reads each new record from keyboard input, validates it,
+    generates the corresponding ID, and writes the resulting dataset to the
+    given output path.
 
-Args:
-    original_path (str): Path to the original dataset file.
-    output_path (str): Path where the new dataset file will be generated.
-    delimiter (str): Field delimiter used in the dataset (e.g., ',' or '\\t').
-    encoding (str): Character encoding of the file (e.g., 'utf-8').
+    Args:
+        original_path (str): Path to the original dataset file.
+        output_path (str): Path where the new dataset file will be generated.
+        delimiter (str): Field delimiter used in the dataset (e.g., ',' or '\\t').
+        encoding (str): Character encoding of the file (e.g., 'utf-8').
 
-Returns:
-    None
-"""
+    Returns:
+        None
+    """
     log_path = original_path.parent
     original_path = Path(original_path)
     output_path = Path(output_path)
@@ -376,8 +487,8 @@ Returns:
             record = utils.return_operation(log_path, "INSERT", "ERROR")
             register.register_operation(record)
         else:
-            if amount != 0:   
-                record = utils.return_operation(log_path, "INSERT", cant = amount)
+            if amount != 0:
+                record = utils.return_operation(log_path, "INSERT", cant=amount)
                 register.register_operation(record)
             with open(output_path, "w", encoding=encoding, newline="") as file:
                 writer = csv.writer(file, delimiter=delimiter)
@@ -391,4 +502,3 @@ Returns:
     except Exception:
         record = utils.return_operation(log_path, "INSERT", "ERROR")
         register.register_operation(record)
-

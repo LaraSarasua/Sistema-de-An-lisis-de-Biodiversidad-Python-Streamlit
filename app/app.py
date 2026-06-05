@@ -2,8 +2,8 @@ import streamlit as st
 from pathlib import Path
 import sys
 
-ruta_base=Path(__file__).resolve().parent.parent
-sys.path.append(str(ruta_base/"src"))
+ruta_base = Path(__file__).resolve().parent.parent
+sys.path.append(str(ruta_base / "src"))
 
 import utils
 import reading
@@ -29,29 +29,27 @@ st.sidebar.page_link(p6)
 
 st.sidebar.divider()
 if pg.title not in ["Exploración", "Ficha de datos"]:
-   utilstreamlit.select_dataset_sidebar()
+    utilstreamlit.select_dataset_sidebar()
 
-   st.sidebar.divider()
+    st.sidebar.divider()
 
+    route, delim = utils.get_path_delim(st.session_state["current_dataset"])
+    date = register.return_date()
 
+    # si existe el procesado lo evalua sino hace la evaluacion del dataset original
+    if route != None:
+        amount = reading.ret_record_count(route, delim, "utf-8")
 
-   route,delim=utils.get_path_delim(st.session_state["current_dataset"])
-   date=register.return_date()
+    else:
+        route, delim = utils.get_path_delim(
+            st.session_state["current_dataset"], use_raw=True
+        )
+        amount = reading.ret_record_count(route, delim, "utf-8")
 
-   #si existe el procesado lo evalua sino hace la evaluacion del dataset original
-   if route!=None:
-      amount=reading.ret_record_count(route,delim,"utf-8")
-      
-   else:
-      route,delim=utils.get_path_delim(st.session_state["current_dataset"],use_raw=True)
-      amount=reading.ret_record_count(route,delim,"utf-8")
-      
+    st.sidebar.write(f"Dataset seleccionado: {st.session_state["current_dataset"]}")
 
+    st.sidebar.write(f"Cantidad de registros: {amount}")
 
-   st.sidebar.write(f"Dataset seleccionado: {st.session_state["current_dataset"]}") 
-
-   st.sidebar.write(f"Cantidad de registros: {amount}")
-
-   st.sidebar.write(f"Fecha y hora: {date}")
+    st.sidebar.write(f"Fecha y hora: {date}")
 
 pg.run()

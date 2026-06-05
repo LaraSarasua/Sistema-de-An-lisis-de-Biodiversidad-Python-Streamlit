@@ -10,10 +10,18 @@ from modules.visualization_mods import geography, date, taxonomy, null, datasets
 
 st.title("Visualización")
 
-dataset_name = st.session_state.get("current_dataset", "Iadiza") 
+dataset_name = st.session_state.get("current_dataset", "Iadiza")
 df = generate_dataframe(dataset_name)
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["Distribución Geografíca", "Evolución Temporal", "Taxonomía", "Completitud de Datos", "Comparativa"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
+    [
+        "Distribución Geografíca",
+        "Evolución Temporal",
+        "Taxonomía",
+        "Completitud de Datos",
+        "Comparativa",
+    ]
+)
 
 with tab1:
     st.subheader("Distribución geográfica de los registros")
