@@ -19,32 +19,132 @@ import utils
 def clean_inputs_dataframe():
     """
     Clears search results and input widget values stored in Streamlit's session state.
-
-    Removes the "search_resu" entry if it exists and deletes the predefined
-    input-related keys from `st.session_state` to reset the search form.
-
-    Returns:
-        None
     """
     if "search_resu" in st.session_state:
         del st.session_state["search_resu"]
 
-    delete_keys = [
-        "text_input",
-        "province_input",
-        "country_input",
-        "sc_names_input",
-        "recorded_by_input",
-    ]
-
-    for key in delete_keys:
+    text_keys = ["text_input", "recorded_by_input", "column_input"]
+    for key in text_keys:
         if key in st.session_state:
-            del st.session_state[key]
+            st.session_state[key] = ""
 
+    list_keys = ["province_input", "country_input", "sc_names_input"]
+    for key in list_keys:
+        if key in st.session_state:
+            st.session_state[key] = []
 
+    if "exclude_date_input" in st.session_state:
+        st.session_state["exclude_date_input"] = False
+
+    st.session_state["reset_counter"] += 1
+
+def get_dataset_columns(columns_list):
+    """
+    Returns a mapping of logical field names to the corresponding dataset
+    column names based on the available columns.
+
+    This function normalizes differences between supported datasets by
+    identifying the appropriate column names for commonly used fields such
+    as scientific name, observer, country, province, and date.
+
+    Args:
+        columns_list (list[str]): List of column names available in the dataset.
+
+    Returns:
+        dict: Dictionary containing the resolved column names with the
+            following keys:
+            - "scientific_name" (str | None): Scientific name column.
+            - "recorded_by" (str | None): Observer/recorder column.
+            - "country" (str): Country or country code column.
+            - "province" (str | None): Province/state column.
+            - "date" (str): Date column.
+    """
+    return {
+        "scientific_name":
+            "scientificName" if "scientificName" in columns_list else None,
+
+        "recorded_by":
+            "recordedBy" if "recordedBy" in columns_list else None,
+
+        "country":
+            "countryCode" if "countryCode" in columns_list else "country",
+
+        "province":
+            "stateProvince" if "stateProvince" in columns_list else None,
+
+        "date":
+            "modified" if "modified" in columns_list else "eventDate",
+    }
+
+def apply_filters(
+    df,
+    scientific_names,
+    countries,
+    state_provinces,
+    date_range,
+    exclude_none_date,
+    col_scientific_name,
+    col_country,
+    col_province,
+    col_date,
+):
+    """
+    Apply advanced search filters to a dataframe.
+
+    Args:
+        df (pd.DataFrame): DataFrame to filter.
+        scientific_names (list): Selected scientific names.
+        countries (list): Selected countries.
+        state_provinces (list): Selected provinces.
+        date_range (tuple | list): Selected date range.
+        exclude_none_date (bool): Whether to exclude records with null dates.
+        col_scientific_name (str): Scientific name column.
+        col_country (str): Country column.
+        col_province (str | None): Province column.
+        col_date (str): Date column.
+
+    Returns:
+        pd.DataFrame: Filtered dataframe.
+    """
+    if scientific_names:
+        df = df[df[col_scientific_name].isin(scientific_names)]
+
+    if countries:
+        df = df[df[col_country].isin(countries)]
+
+    if col_province and state_provinces:
+        df = df[df[col_province].isin(state_provinces)]
+
+    if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
+        first, last = date_range
+        first_ts = pd.to_datetime(first, utc=True)
+        last_ts = pd.to_datetime(last, utc=True) + pd.Timedelta(
+            hours=23, minutes=59, seconds=59
+        )
+
+        df[col_date] = pd.to_datetime(
+            df[col_date], errors="coerce", utc=True
+        )
+
+        if exclude_none_date:
+            df = df[
+                (df[col_date] >= first_ts) & (df[col_date] <= last_ts)
+            ]
+        else:
+            df = df[
+                (
+                    (df[col_date] >= first_ts)
+                    & (df[col_date] <= last_ts)
+                )
+                | df[col_date].isna()
+            ]
+    return df
+    
 st.set_page_config(layout="wide")
 st.title("Página de Búsqueda")
 
+if "reset_counter" not in st.session_state:
+    st.session_state["reset_counter"] = 0
 
 dataset_name = st.session_state["current_dataset"]
 
@@ -53,8 +153,7 @@ if "previous_dataset" not in st.session_state:
 
 
 if st.session_state["previous_dataset"] != dataset_name:
-    if "search_resu" in st.session_state:
-        del st.session_state["search_resu"]
+    clean_inputs_dataframe()
 
     st.session_state["previous_dataset"] = dataset_name
 
@@ -66,7 +165,7 @@ with st.expander("Búsqueda por texto libre", expanded=False):
     # EJERCICIO 2.A
     col1, col2 = st.columns(2)
     with col1:
-        column = st.selectbox("Elige la columna: ", columns_list)
+        column = st.selectbox("Elige la columna: ", columns_list, key="column_input")
     with col2:
         text = st.text_input("Ingrese el texto a buscar:", key="text_input")
 
@@ -74,20 +173,13 @@ with st.expander("Búsqueda por texto libre", expanded=False):
 
 
 # Valido antes (depende el dataset)
-col_scientific_name = "scientificName" if "scientificName" in columns_list else None
-col_recorded_by = "recordedBy" if "recordedBy" in columns_list else None
-col_country = (
-    "countryCode" if "countryCode" in columns_list else "country"
-)  # Xeno tiene campo "country"
-col_province = (
-    "stateProvince" if "stateProvince" in columns_list else None
-)  # Xeno NO tiene campo "stateProvince"
-col_date = (
-    "modified" if "modified" in columns_list else "eventDate"
-)  # Xeno tiene campo "eventDate"
+cols = get_dataset_columns(columns_list)
 
-# st.text(columns_list)
-# st.text(col_scientific_name)
+col_scientific_name = cols["scientific_name"]
+col_recorded_by = cols["recorded_by"]
+col_country = cols["country"]
+col_province = cols["province"]
+col_date = cols["date"]
 
 if "search_resu" in st.session_state and not st.session_state["search_resu"].empty:
     df_options = st.session_state["search_resu"]
@@ -98,9 +190,10 @@ with st.expander("Búsqueda avanzada con filtros", expanded=False):
     col3, col4, col5 = st.columns(3)
     with col3:
         # Nombre científico (multiple, unicos y no nulos)
-        scientific_name_list = (
-            df_options[col_scientific_name].dropna().unique().tolist()
-        )
+        scientific_name_list = [
+            x for x in df_options[col_scientific_name].dropna().unique() 
+            if str(x).strip() != ""
+        ]
         scientific_names = st.multiselect(
             "Nombre científico: ", scientific_name_list, key="sc_names_input"
         )
@@ -111,7 +204,10 @@ with st.expander("Búsqueda avanzada con filtros", expanded=False):
 
         # Pais (multiple, unicos y no nulos)
     with col5:
-        country_list = df_options[col_country].dropna().unique().tolist()
+        country_list = [
+            x for x in df_options[col_country].dropna().unique() 
+            if str(x).strip() != ""
+        ]
         if "Xeno-canto" == dataset_name:
             countries = st.multiselect("País: ", country_list, key="country_input")
         else:
@@ -123,7 +219,10 @@ with st.expander("Búsqueda avanzada con filtros", expanded=False):
     # Provincia (multiple, unicos y no nulos)
     with col6:
         if col_province:
-            state_province_list = df_options[col_province].dropna().unique().tolist()
+            state_province_list = [
+            x for x in df_options[col_province].dropna().unique() 
+            if str(x).strip() != ""
+            ]
             state_provinces = st.multiselect(
                 "Provincia: ", state_province_list, key="province_input"
             )
@@ -132,10 +231,11 @@ with st.expander("Búsqueda avanzada con filtros", expanded=False):
         # Rango de fechas (con valores en dataset)
     with col7:
         # De String a DateObject
-        df_options[col_date] = pd.to_datetime(
-            df_options[col_date], errors="coerce", utc=True
+        df_full[col_date] = pd.to_datetime(
+            df_full[col_date], errors="coerce", utc=True
         )
-        modified_list = df_options[col_date].dropna().unique()
+        modified_list = df_full[col_date].dropna().unique()
+        dynamic_date_key = f"date_range_input_{st.session_state['reset_counter']}"
         if len(modified_list) > 0:
             min_date = modified_list.min().date()
             max_date = modified_list.max().date()
@@ -144,10 +244,15 @@ with st.expander("Búsqueda avanzada con filtros", expanded=False):
                 value=(min_date, max_date),
                 min_value=min_date,
                 max_value=max_date,
+                key=dynamic_date_key
             )
         else:
-            modified = st.date_input("Rango de fechas:")
-        exclude_none_date = st.checkbox("Excluir registros sin fecha")
+            modified = st.date_input(
+                "Rango de fechas:",
+                value=[],
+                key=dynamic_date_key
+            )
+        exclude_none_date = st.checkbox("Excluir registros sin fecha", key="exclude_date_input")
 
 
 btn3, btn4 = st.columns(2)
@@ -165,38 +270,18 @@ with btn3:
 
         # filtros
         if not df_resu.empty:
-            if scientific_names:
-                df_resu = df_resu[df_resu[col_scientific_name].isin(scientific_names)]
-
-            if countries:
-                df_resu = df_resu[df_resu[col_country].isin(countries)]
-
-            if col_province and state_provinces:
-                df_resu = df_resu[df_resu[col_province].isin(state_provinces)]
-
-            if len(modified) == 2:
-                first, last = modified
-                first_ts = pd.to_datetime(first, utc=True)
-                last_ts = pd.to_datetime(last, utc=True) + pd.Timedelta(
-                    hours=23, minutes=59, seconds=59
-                )
-
-                df_resu[col_date] = pd.to_datetime(
-                    df_resu[col_date], errors="coerce", utc=True
-                )
-
-                if exclude_none_date:
-                    df_resu = df_resu[
-                        (df_resu[col_date] >= first_ts) & (df_resu[col_date] <= last_ts)
-                    ]
-                else:
-                    df_resu = df_resu[
-                        (
-                            (df_resu[col_date] >= first_ts)
-                            & (df_resu[col_date] <= last_ts)
-                        )
-                        | df_resu[col_date].isna()
-                    ]
+            df_resu = apply_filters(
+                df=df_resu,
+                scientific_names=scientific_names,
+                countries=countries,
+                state_provinces=state_provinces,
+                date_range=modified,
+                exclude_none_date=exclude_none_date,
+                col_scientific_name=col_scientific_name,
+                col_country=col_country,
+                col_province=col_province,
+                col_date=col_date,
+            )
         st.session_state["search_resu"] = df_resu
 
         st.rerun()
@@ -291,17 +376,12 @@ if "search_resu" in st.session_state:
 
         df_resu = df_resu.sort_values(by=sort, ascending=ascending)
 
-        total_pages = (len(df_resu) + 14) // 15
-
-        page = st.number_input("Pagina: ", min_value=1, max_value=total_pages, step=1)
-        index_start = (page - 1) * 15
-        index_end = index_start + 15
-        df_page = df_resu[primary_columns].iloc[index_start:index_end]
+        df_page = utilstreamlit.paginate_dataframe(df_resu)
 
         st.divider()
 
         st.dataframe(
-            df_page,
+            df_page[primary_columns],
             height=(len(df_page) * 35) + 40,
             hide_index=True,
             column_config=utilstreamlit.TRANSLATIONS,

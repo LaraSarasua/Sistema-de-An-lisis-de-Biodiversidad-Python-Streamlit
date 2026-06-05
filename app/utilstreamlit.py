@@ -176,3 +176,35 @@ def get_popup_info(row):
         if key in "modified":
             info += f"{data} \n"
     return info
+
+def paginate_dataframe(df, page_size=15):
+    """
+    Splits a DataFrame into pages and returns the rows corresponding
+    to the page selected by the user through a Streamlit widget.
+
+    The function calculates the total number of pages, displays a page
+    selector, and returns only the subset of rows belonging to the
+    selected page.
+
+    Args:
+        df (pandas.DataFrame): DataFrame to be paginated.
+        page_size (int, optional): Number of rows displayed per page.
+            Defaults to 15.
+
+    Returns:
+        pandas.DataFrame: DataFrame slice containing only the rows of
+        the selected page.
+    """
+    total_pages = max(1, (len(df) + page_size - 1) // page_size)
+
+    page = st.number_input(
+        "Página",
+        min_value=1,
+        max_value=total_pages,
+        step=1,
+    )
+
+    start = (page - 1) * page_size
+    end = start + page_size
+
+    return df.iloc[start:end]
