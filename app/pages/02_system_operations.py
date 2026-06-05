@@ -2,6 +2,7 @@ import streamlit as st
 import csv
 import utilstreamlit
 import datetime as dt
+from pathlib import Path
 
 
 def calculate_metrics():
@@ -25,6 +26,11 @@ def calculate_metrics():
 
 
 st.title("📋 Operations Logs")
+
+if not Path(utilstreamlit.log_path).exists():
+    st.warning("Todavía no existe el archivo de logs.")
+    st.stop()
+
 
 metrics = calculate_metrics()
 
