@@ -32,7 +32,7 @@ date_fields = [ "eventDate","eventTime","verbatimEventDate","dateIdentified","mo
 
 ##constantes
 iadiza="IADIZA"
-inatura="inatura"
+inatura="inaturalist"
 xeno="xeno"
 
 ## funcion correspondiente al ejercicio 4a,define una estructura
@@ -217,19 +217,23 @@ def generate_new_id(path, delimiter, encoding="utf-8"):
     """
 
     path = Path(path)
+    path_str = str(path).lower()
 
     with open(path, "r", encoding=encoding) as file:
         reader = csv.reader(file, delimiter=delimiter)
         header = next(reader)
 
-        if iadiza in str(path) or inatura in str(path):
+        if iadiza.lower() in path_str or inatura.lower() in path_str:
             max_id = get_max_id(reader)
             return str(max_id + 1), header[0]
 
-        if xeno in str(path):
+        elif xeno.lower() in path_str:
             max_id = get_max_xeno_id(reader)
             return f"{max_id + 1}@XC", header[0]
 
+        raise ValueError(
+            f"No se pudo determinar el tipo de dataset para la ruta: {path}"
+        )
 
 
 
