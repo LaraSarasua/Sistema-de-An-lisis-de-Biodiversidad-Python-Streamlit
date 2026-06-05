@@ -11,7 +11,7 @@ def search_records(df, filters):
 
     Args:
         df (pd.DataFrame): The original DataFrame to search in.
-        filters (dict): A dictionary where keys are column names and values are 
+        filters (dict): A dictionary where keys are column names and values are
                         the desired search terms. e.g., {"countryCode": "AR"}.
 
     Returns:
@@ -19,17 +19,21 @@ def search_records(df, filters):
                 complete original record that matches all the search criteria.
     """
 
-    #Para no modificar el original
+    # Para no modificar el original
     df_filtered = df.copy()
-    
+
     for key, value in filters.items():
         if key in df_filtered.columns:
-            df_filtered = df_filtered[df_filtered[key].astype(str).str.contains(str(value), case=False, na=False)]
-            
-    #Para no romper el modulo,que me devuelva lista de diccionarios
+            df_filtered = df_filtered[
+                df_filtered[key]
+                .astype(str)
+                .str.contains(str(value), case=False, na=False)
+            ]
+
+    # Para no romper el modulo,que me devuelva lista de diccionarios
     df_filtered = df_filtered.fillna("")
     records_list = df_filtered.to_dict(orient="records")
-        
+
     return records_list
 
 
@@ -42,11 +46,11 @@ def _validate_updates(updates_dict):
                              updated and values are the new data to be validated.
 
     Raises:
-        ValueError: If any value fails to meet the formatting or range rules 
+        ValueError: If any value fails to meet the formatting or range rules
                     defined for its specific column.
     """
     for column, value in updates_dict.items():
-        
+
         if column == "eventDate":
             if not validation.date_validation(value):
                 raise ValueError(f"Formato de fecha inválido para '{value}'.")
@@ -56,14 +60,12 @@ def _validate_updates(updates_dict):
                 raise ValueError(f"Código de país '{value}' inválido.")
 
         elif column == "coordinateUncertaintyInMeters":
-            temp_record = {column:value}
+            temp_record = {column: value}
             if not validation.coordinateuncertaintyinmeters_validation(temp_record):
                 raise ValueError(f"'{value}' está fuera del rango de coordinadas.")
 
 
-
 def _core_update(route, delim, enc, id_record, updates_dict):
-
     """
     Internal helper function to update one or more fields in a specific record and save the result.
 
@@ -76,7 +78,7 @@ def _core_update(route, delim, enc, id_record, updates_dict):
         updates_dict (dict): A dictionary mapping the column names to their new values.
 
     Returns:
-        str: A descriptive message indicating the success of the operation, or detailing 
+        str: A descriptive message indicating the success of the operation, or detailing
              any validation or reading errors that occurred during the process.
     """
 
@@ -89,11 +91,14 @@ def _core_update(route, delim, enc, id_record, updates_dict):
             register.register_operation(record)
             return f"Error de validación: {ve}. El archivo no fue modificado."
 
-        with open(route, "r", encoding=enc) as og_file, \
-             open(temp_route, "w", encoding=enc, newline="") as output_file:
+        with open(route, "r", encoding=enc) as og_file, open(
+            temp_route, "w", encoding=enc, newline=""
+        ) as output_file:
 
             reader = csv.DictReader(og_file, delimiter=delim)
-            writer = csv.DictWriter(output_file, fieldnames=reader.fieldnames, delimiter=delim)
+            writer = csv.DictWriter(
+                output_file, fieldnames=reader.fieldnames, delimiter=delim
+            )
 
             id_col = reader.fieldnames[0]
             writer.writeheader()
@@ -105,23 +110,27 @@ def _core_update(route, delim, enc, id_record, updates_dict):
                     update_count += 1
                 writer.writerow(record)
 
-        if update_count > 0: 
+        if update_count > 0:
             # Una vez que me aseguré de que los cambios SI se hicieron, reemplazo el archivo
             if temp_route.exists():
                 os.replace(temp_route, route)
 
-            record = utils.return_operation(route, "UPDATE", cant = update_count)
+            record = utils.return_operation(route, "UPDATE", cant=update_count)
             register.register_operation(record)
             return f"Registro con ID {id_record} actualizado correctamente."
 
-        else: # Si hubo algún error para encontrar el ID. 
-            if temp_route.exists(): os.remove(temp_route) # Borro el archivo temporal
+        else:  # Si hubo algún error para encontrar el ID.
+            if temp_route.exists():
+                os.remove(temp_route)  # Borro el archivo temporal
             record = utils.return_operation(route, "UPDATE", "ERROR")
             register.register_operation(record)
-            return f"Error. No se encontró el ID {id_record}. No se modificó el archivo."
+            return (
+                f"Error. No se encontró el ID {id_record}. No se modificó el archivo."
+            )
 
     except FileNotFoundError:
-        if temp_route.exists(): os.remove(temp_route) 
+        if temp_route.exists():
+            os.remove(temp_route)
         record = utils.return_operation(route, "UPDATE", "ERROR")
         register.register_operation(record)
 
@@ -129,13 +138,14 @@ def _core_update(route, delim, enc, id_record, updates_dict):
 
     except Exception as e:
         # Si ocurre un error inesperado a mitad del proceso, elimino el archivo a medio hacer
-        if temp_route.exists(): os.remove(temp_route)
+        if temp_route.exists():
+            os.remove(temp_route)
         record = utils.return_operation(route, "UPDATE", "ERROR")
         register.register_operation(record)
         return f"Error inesperado: {e}. No se modificó el archivo."
 
 
-def update_record (route, delim, enc, id_record, column_name, new_value):
+def update_record(route, delim, enc, id_record, column_name, new_value):
     """
     Updates a single field in a specific record.
 
@@ -150,11 +160,11 @@ def update_record (route, delim, enc, id_record, column_name, new_value):
     Returns:
         str: Message indicating the result of the update operation.
     """
-    changes = {column_name:new_value}
+    changes = {column_name: new_value}
     return _core_update(route, delim, enc, id_record, changes)
 
 
-def update_multiple_records (route, delim, enc, id_record, new_values):
+def update_multiple_records(route, delim, enc, id_record, new_values):
     """
     Updates multiple fields in a specific record.
 

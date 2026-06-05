@@ -1,7 +1,8 @@
 import sys
 import utilstreamlit
 from pathlib import Path
-#configuracion de sys path
+
+# configuracion de sys path
 module_path = Path(__file__).resolve().parent.parent.parent / "src"
 
 if str(module_path) not in sys.path:
@@ -18,7 +19,9 @@ import validation
 import csv
 
 if "current_dataset" not in st.session_state:
-    st.error("No hay dataset seleccionado. Por favor seleccioná uno desde el menú lateral.")
+    st.error(
+        "No hay dataset seleccionado. Por favor seleccioná uno desde el menú lateral."
+    )
     st.stop()
 
 dataset_name = st.session_state["current_dataset"]
@@ -35,7 +38,6 @@ if dataset_path is None:
 df = generate_dataframe(dataset_name)
 
 
-
 st.title("Gestión de Registros")
 
 col1, col2 = st.columns(2)
@@ -47,13 +49,12 @@ with col2:
     st.metric("Cantidad de registros", len(df))
 
 
-
 tab_insert, tab_update, tab_delete = st.tabs(
     [" + Insertar", " * Modificar", " - Eliminar"]
 )
 
 
-#Ejercicios 4.A, 4.B, 4.C
+# Ejercicios 4.A, 4.B, 4.C
 
 with tab_insert:
 
@@ -62,22 +63,18 @@ with tab_insert:
     with open(dataset_path, "r", encoding="utf-8", newline="") as f:
         reader = csv.reader(f, delimiter=dataset_delimiter)
         fields = next(reader)[1:]
-    
+
     with st.form("insert_form"):
 
         record = insertion.generate_empty_record(fields)
 
-        #Campos obligatorio
+        # Campos obligatorio
         required = set(insertion.required_fields)
 
         for field in fields:
 
             translated_field = utilstreamlit.TRANSLATIONS.get(field, field)
-            label = (
-                f"{translated_field}*"
-                if field in required
-                else translated_field
-            )
+            label = f"{translated_field}*" if field in required else translated_field
             record[field] = st.text_input(label, key=f"insert_{field}")
 
         st.caption("Los campos marcados con * son obligatorios!.")
@@ -91,7 +88,9 @@ with tab_insert:
 
         for field in insertion.required_fields:
             if field in record and str(record.get(field, "")).strip() == "":
-                errors.append(f"El campo **{translated_field}** es obligatorio y está vacío.")
+                errors.append(
+                    f"El campo **{translated_field}** es obligatorio y está vacío."
+                )
 
         for field in insertion.date_fields:
             value = str(record.get(field, "")).strip()
@@ -139,16 +138,14 @@ with tab_insert:
                     for row in existing_records:
                         writer.writerow(row)
 
-                st.success(
-                    f"Registro insertado correctamente con ID `{new_id}`."
-                )
+                st.success(f"Registro insertado correctamente con ID `{new_id}`.")
                 st.cache_data.clear()
 
             except Exception as e:
                 st.error(f"Error al insertar el registro: {e}")
 
 
-#Ejercicios 4B + 4C
+# Ejercicios 4B + 4C
 
 
 with tab_update:
@@ -156,12 +153,9 @@ with tab_update:
     st.subheader("Buscar registro para modificar")
 
     # 4B busqueda por identificador
-    id_column = df.columns[0]  #0 pq es la primera columna del dataset(id)
+    id_column = df.columns[0]  # 0 pq es la primera columna del dataset(id)
 
-    translated_id = utilstreamlit.TRANSLATIONS.get(
-        id_column,
-        id_column
-    )
+    translated_id = utilstreamlit.TRANSLATIONS.get(id_column, id_column)
 
     search_value = st.text_input(
         f"Ingresa el valor del identificador ({translated_id})",
@@ -203,14 +197,10 @@ with tab_update:
 
             for key, value in record.items():
 
-                translated_key = utilstreamlit.TRANSLATIONS.get(
-                    key,
-                    key
-                )
+                translated_key = utilstreamlit.TRANSLATIONS.get(key, key)
 
                 new_value = st.text_input(
-                    translated_key, 
-                    value=str(value) if value is not None else ""
+                    translated_key, value=str(value) if value is not None else ""
                 )
                 # Solo registrar campos que realmente cambiaron
                 if str(value) != str(new_value):
@@ -247,10 +237,7 @@ with tab_update:
                     for campo, nuevo_valor in updates.items():
                         valor_anterior = str(record.get(campo, ""))
 
-                        translated_field = utilstreamlit.TRANSLATIONS.get(
-                            campo,
-                            campo
-                        )
+                        translated_field = utilstreamlit.TRANSLATIONS.get(campo, campo)
                         resumen_data.append(
                             {
                                 "Campo": translated_field,
@@ -269,7 +256,7 @@ with tab_update:
                     st.error(f"Error de validación: {error}")
 
 
-#Ejercicio 4d
+# Ejercicio 4d
 
 
 with tab_delete:
@@ -288,7 +275,7 @@ with tab_delete:
         id_col_del = st.selectbox(
             "Columna identificadora",
             df.columns,
-            format_func=lambda col: utilstreamlit.TRANSLATIONS.get(col, col)
+            format_func=lambda col: utilstreamlit.TRANSLATIONS.get(col, col),
         )
 
         id_value_del = st.text_input("Valor del ID", key="delete_id_value")
@@ -325,14 +312,14 @@ with tab_delete:
 
                     st.cache_data.clear()
 
-    #elimino por valores
+    # elimino por valores
 
     elif delete_mode == "Por valores":
 
         column_val = st.selectbox(
             "Columna",
             df.columns,
-            format_func=lambda col : utilstreamlit.TRANSLATIONS.get(col, col)
+            format_func=lambda col: utilstreamlit.TRANSLATIONS.get(col, col),
         )
 
         values_input = st.text_area(
@@ -376,14 +363,14 @@ with tab_delete:
 
                     st.cache_data.clear()
 
-    #elimino por condición
+    # elimino por condición
 
     else:
 
         column_cond = st.selectbox(
             "Columna",
             df.columns,
-            format_func=lambda col : utilstreamlit.TRANSLATIONS.get(col, col)
+            format_func=lambda col: utilstreamlit.TRANSLATIONS.get(col, col),
         )
 
         operator = st.selectbox(
@@ -463,7 +450,9 @@ with tab_delete:
                         )
 
                         if deleted:
-                            st.success(f"Registros eliminados: {deleted}") #esto tambien se podra modular?
+                            st.success(
+                                f"Registros eliminados: {deleted}"
+                            )  # esto tambien se podra modular?
                         else:
                             st.error("No se eliminó ningún registro.")
 

@@ -2,7 +2,8 @@ from datetime import datetime
 from pathlib import Path
 
 base_route = Path(__file__).resolve().parent.parent
-arch_route = base_route / "logs"/ "operations.log"
+arch_route = base_route / "logs" / "operations.log"
+
 
 def return_date():
     """
@@ -21,7 +22,7 @@ def return_date():
 
 def register_operation(record):
     """
-    Logs the details of an operation performed on a dataset 
+    Logs the details of an operation performed on a dataset
     into the operations log file.
 
     Args:
@@ -38,9 +39,8 @@ def register_operation(record):
 
     if state == "ERROR":
         msg_log = f"{time} | {dataset} | {op} | {cant_records} {'Registro' if cant_records == 1 else 'Registros'} | {state} \n"
-    else:   
+    else:
         msg_log = f"{time} | {dataset} | {op} | {cant_records} {'Registro' if cant_records == 1 else 'Registros'} \n"
-
 
     arch_route.parent.mkdir(parents=True, exist_ok=True)
     with open(arch_route, "a", encoding="utf-8") as file:
