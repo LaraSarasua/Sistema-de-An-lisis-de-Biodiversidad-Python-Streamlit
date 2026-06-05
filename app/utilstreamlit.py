@@ -7,7 +7,7 @@ import sys
 
 ruta_base = Path(__file__).parent.parent
 sys.path.append(str(ruta_base/"src"))
-log_path = ruta_base / "logs" / "operations.log.txt"
+log_path = ruta_base / "logs" / "operations.log"
 
 import utils
 header = ["Fecha", "Dataset", "Operación", "Cantidad", "Estado"]
