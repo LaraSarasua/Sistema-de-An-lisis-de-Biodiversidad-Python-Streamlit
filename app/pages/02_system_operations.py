@@ -3,10 +3,50 @@ import csv
 import utilstreamlit
 import datetime as dt
 
+def calculate_metrics():
+    metrics = {
+        "INSERT" : 0,
+        "UPDATE" : 0,
+        "DELETE" : 0,
+        "ERROR" : 0
+    }
+
+    with open(utilstreamlit.log_path, "r", encoding="utf-8") as file:
+        reader = csv.reader(file, delimiter="|")
+
+        for row in reader:
+            row_clean = [elem.strip() for elem in row]
+
+            if len(row_clean) > 2:
+                operation = row_clean[2]
+
+                if operation in metrics:
+                    metrics[operation] += 1
+
+            if(
+                len(row_clean) > 4
+                and row_clean[4] == "ERROR"
+            ):
+                metrics["ERROR"] += 1
+    return metrics
 
 st.title("📋 Operations Logs")
 
+metrics = calculate_metrics()
 
+m1,m2,m3,m4 = st.columns(4)
+
+with m1:
+    st.metric("Inserciones", metrics["INSERT"])
+
+with m2:
+    st.metric("Actualizaciones", metrics["UPDATE"])
+
+with m3:
+    st.metric("Eliminaciones", metrics["DELETE"])
+
+with m4:
+    st.metric("Errores", metrics["ERROR"])
 
 
 
@@ -20,6 +60,7 @@ page= st.session_state["page"]
 start=page*page_size
 end=start+page_size
 page_rows=[]
+
 
 def valid_row(row_clean, filter, dates_filter):
 
@@ -81,6 +122,8 @@ def count_filtered(filter, dates_filter):
                 count += 1
     return count
 
+
+
 amount=count_filtered(filter, dates_filter)
 
 total_page=(amount+page_size-1)//page_size
@@ -97,6 +140,7 @@ with c3:
      if st.button("➡️")and st.session_state["page"]<total_page-1:
         st.session_state["page"]+=1
         st.rerun()
+
 
 
         
